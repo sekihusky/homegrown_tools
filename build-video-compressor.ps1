@@ -1,6 +1,14 @@
+﻿param([switch]$FolderEdition)
 $ErrorActionPreference = 'Stop'
 $cache = Join-Path $PSScriptRoot 'packages\video-compressor'
-$output = Join-Path $PSScriptRoot 'release\VideoCompressor'
+$app = if ($FolderEdition) { 'FolderVideoCompressor' } else { 'VideoCompressor' }
+$output = Join-Path $PSScriptRoot "release\$app"
+$sources = @(Join-Path $PSScriptRoot 'VideoCompressor.cs')
+$guide = 'docs\video-compressor\README.md'
+if ($FolderEdition) {
+    $sources += Join-Path $PSScriptRoot 'FolderVideoCompressor.cs'
+    $guide = 'docs\folder-video-compressor\README.md'
+}
 New-Item -ItemType Directory -Force $cache,$output | Out-Null
 $zip = Join-Path $cache 'ffmpeg.zip'
 if (!(Test-Path $zip)) {
@@ -19,7 +27,7 @@ Copy-Item (Join-Path $bundle.FullName 'README.txt') -Destination (Join-Path $out
 Copy-Item "$zip.sha256" (Join-Path $output 'FFmpeg-download.sha256') -Force
 & (Join-Path $PSScriptRoot 'build-video-compressor-icon.ps1')
 $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $compiler /nologo /target:winexe /optimize+ /platform:anycpu /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/win32icon:$(Join-Path $PSScriptRoot 'assets\icons\video-compressor.ico')" "/out:$(Join-Path $output 'VideoCompressor.exe')" (Join-Path $PSScriptRoot 'VideoCompressor.cs')
+& $compiler /nologo /target:winexe /optimize+ /platform:anycpu /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/win32icon:$(Join-Path $PSScriptRoot 'assets\icons\video-compressor.ico')" "/out:$(Join-Path $output ($app + '.exe'))" "/main:$app" @sources
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
-Copy-Item (Join-Path $PSScriptRoot 'docs\video-compressor\README.md') (Join-Path $output '使用說明.txt') -Force
+Copy-Item (Join-Path $PSScriptRoot $guide) (Join-Path $output '使用說明.txt') -Force
 Write-Host "Built: $output"

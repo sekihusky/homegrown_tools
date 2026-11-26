@@ -14,3 +14,5 @@
 /release/VideoCompressor/ffmpeg.exe
 /release/VideoCompressor/ffprobe.exe
 /release/VideoTrimmer/ffmpeg.exe
+/release/FolderVideoCompressor/ffmpeg.exe
+/release/FolderVideoCompressor/ffprobe.exe

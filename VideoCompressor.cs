@@ -120,24 +120,25 @@ public class VideoEngine
 
 public class VideoCompressor : Form
 {
-    TextBox source = new TextBox(), destination = new TextBox();
-    ComboBox quality = new ComboBox(), codec = new ComboBox(), priority = new ComboBox(), acceleration = new ComboBox();
-    Dictionary<bool, List<string>> available = new Dictionary<bool, List<string>>();
-    bool detecting = true;
-    Button choose = new Button(), save = new Button(), run = new Button(), preview = new Button(), cancel = new Button(), folder = new Button();
-    ProgressBar bar = new ProgressBar(); Label status = new Label();
-    BackgroundWorker worker; VideoEngine engine; string lastOutput;
-    public VideoCompressor()
+    protected TextBox source = new TextBox(), destination = new TextBox();
+    protected ComboBox quality = new ComboBox(), codec = new ComboBox(), priority = new ComboBox(), acceleration = new ComboBox();
+    protected Dictionary<bool, List<string>> available = new Dictionary<bool, List<string>>();
+    protected bool detecting = true;
+    protected Button choose = new Button(), save = new Button(), run = new Button(), preview = new Button(), cancel = new Button(), folder = new Button();
+    protected ProgressBar bar = new ProgressBar(); protected Label status = new Label();
+    protected BackgroundWorker worker; protected VideoEngine engine; protected string lastOutput;
+    public VideoCompressor() : this(false) {}
+    protected VideoCompressor(bool batch)
     {
-        Text = "影片減肥 · MP4 壓縮工具"; ClientSize = new Size(740, 590); MinimumSize = new Size(756, 629);
+        Text = batch ? "影片減肥 · 資料夾批次壓縮" : "影片減肥 · MP4 壓縮工具"; ClientSize = new Size(740, 590); MinimumSize = new Size(756, 629);
         Font = new Font("Microsoft JhengHei UI", 10); BackColor = Color.FromArgb(245, 247, 250);
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        AddLabel("影片減肥", 24, 18, 680, 36).Font = new Font(Font.FontFamily, 21, FontStyle.Bold);
-        AddLabel("盡量維持視覺畫質，減少影片容量。原始影片會保留。", 26, 63, 680, 28);
-        AddLabel("來源 MP4", 26, 105, 120, 24); source.SetBounds(26, 133, 565, 30); source.ReadOnly = true; Controls.Add(source);
-        Setup(choose, "選取影片", 605, 130, 108); choose.Click += delegate { using(var d = new OpenFileDialog { Filter = "MP4 影片|*.mp4", CheckFileExists = true }) if(d.ShowDialog() == DialogResult.OK) { source.Text = d.FileName; destination.Text = Path.Combine(Path.GetDirectoryName(d.FileName), Path.GetFileNameWithoutExtension(d.FileName) + "_compressed.mp4"); } };
-        AddLabel("輸出新檔", 26, 177, 120, 24); destination.SetBounds(26, 204, 565, 30); Controls.Add(destination);
-        Setup(save, "另存位置", 605, 201, 108); save.Click += delegate { using(var d = new SaveFileDialog { Filter = "MP4 影片|*.mp4", FileName = destination.Text, OverwritePrompt = true }) if(d.ShowDialog() == DialogResult.OK) destination.Text = d.FileName; };
+        AddLabel(batch ? "影片減肥 · 資料夾版" : "影片減肥", 24, 18, 680, 36).Font = new Font(Font.FontFamily, 21, FontStyle.Bold);
+        AddLabel(batch ? "依檔名逐支壓縮所選資料夾這一層的影片，其他檔案會跳過。" : "盡量維持視覺畫質，減少影片容量。原始影片會保留。", 26, 63, 680, 28);
+        AddLabel(batch ? "來源資料夾" : "來源 MP4", 26, 105, 120, 24); source.SetBounds(26, 133, 565, 30); source.ReadOnly = true; Controls.Add(source);
+        Setup(choose, batch ? "選取資料夾" : "選取影片", 605, 130, 108); choose.Click += delegate { if (batch) { PickDirectory(true); return; } using(var d = new OpenFileDialog { Filter = "MP4 影片|*.mp4", CheckFileExists = true }) if(d.ShowDialog() == DialogResult.OK) { source.Text = d.FileName; destination.Text = Path.Combine(Path.GetDirectoryName(d.FileName), Path.GetFileNameWithoutExtension(d.FileName) + "_compressed.mp4"); } };
+        AddLabel(batch ? "輸出資料夾" : "輸出新檔", 26, 177, 120, 24); destination.SetBounds(26, 204, 565, 30); Controls.Add(destination);
+        Setup(save, "另存位置", 605, 201, 108); save.Click += delegate { if (batch) { PickDirectory(false); return; } using(var d = new SaveFileDialog { Filter = "MP4 影片|*.mp4", FileName = destination.Text, OverwritePrompt = true }) if(d.ShowDialog() == DialogResult.OK) destination.Text = d.FileName; };
         AddLabel("壓縮程度", 26, 249, 130, 24); quality.SetBounds(26, 278, 220, 30); quality.DropDownStyle = ComboBoxStyle.DropDownList; quality.Items.AddRange(new object[] { "畫質優先（建議）", "平衡", "容量優先" }); quality.SelectedIndex = 0; Controls.Add(quality);
         AddLabel("影片編碼", 268, 249, 180, 24); codec.SetBounds(268, 278, 445, 30); codec.DropDownStyle = ComboBoxStyle.DropDownList; codec.Items.AddRange(new object[] { "H.265 · 壓縮效率優先", "H.264 · 播放相容性優先" }); codec.SelectedIndex = 0; Controls.Add(codec);
         AddLabel("保留解析度、影格時間與音訊。H.265 播放需裝置支援；HDR 暫不支援。", 26, 319, 690, 25);
@@ -145,16 +146,16 @@ public class VideoCompressor : Form
         AddLabel("硬體加速（編碼）", 268, 354, 300, 24); acceleration.SetBounds(268, 382, 445, 30); acceleration.DropDownStyle = ComboBoxStyle.DropDownList; acceleration.Items.Add("偵測中…"); acceleration.SelectedIndex = 0; acceleration.Enabled = false; Controls.Add(acceleration);
         codec.SelectedIndexChanged += delegate { RefreshHardware(); };
         Shown += delegate { DetectHardware(); };
-        Setup(run, "開始壓縮", 26, 446, 140); Setup(preview, "試壓前 10 秒", 180, 446, 155); Setup(cancel, "取消", 349, 446, 95); Setup(folder, "開啟輸出位置", 548, 446, 165);
+        Setup(run, "開始壓縮", 26, 446, 140); Setup(preview, batch ? "逐支試壓前 10 秒" : "試壓前 10 秒", 180, 446, 155); Setup(cancel, "取消", 349, 446, 95); Setup(folder, "開啟輸出位置", 548, 446, 165);
         cancel.Enabled = false; folder.Enabled = false;
         run.Click += delegate { Begin(false); }; preview.Click += delegate { Begin(true); }; cancel.Click += delegate { if(engine != null) { engine.Cancelled = true; cancel.Enabled = false; status.Text = "正在取消，清理未完成檔案…"; } };
-        folder.Click += delegate { if(lastOutput != null) Process.Start("explorer.exe", "/select," + VideoEngine.Quote(lastOutput)); };
+        folder.Click += delegate { if(lastOutput != null) Process.Start("explorer.exe", (batch ? "" : "/select,") + VideoEngine.Quote(lastOutput)); };
         bar.SetBounds(26, 498, 687, 18); Controls.Add(bar); status.SetBounds(26, 529, 687, 48); status.Text = "先試壓並播放比較；實際縮小幅度取決於原始影片。"; Controls.Add(status);
         FormClosing += delegate(object sender, FormClosingEventArgs e) { if(worker != null && worker.IsBusy) { e.Cancel = true; engine.Cancelled = true; status.Text = "正在取消，完成後即可關閉。"; } };
     }
     Label AddLabel(string text, int x, int y, int width, int height) { var l = new Label { Text = text }; l.SetBounds(x,y,width,height); Controls.Add(l); return l; }
     void Setup(Button b, string text, int x, int y, int width) { b.Text = text; b.SetBounds(x,y,width,36); Controls.Add(b); }
-    void Busy(bool busy) { foreach(Control c in new Control[] { choose,save,run,preview,source,destination,quality,codec,priority,acceleration }) c.Enabled = !busy; cancel.Enabled = busy; }
+    protected void Busy(bool busy) { foreach(Control c in new Control[] { choose,save,run,preview,source,destination,quality,codec,priority,acceleration }) c.Enabled = !busy; cancel.Enabled = busy; }
     void RefreshHardware()
     {
         if (detecting) return;
@@ -180,7 +181,16 @@ public class VideoCompressor : Form
         };
         detector.RunWorkerAsync();
     }
-    void Begin(bool sample)
+    void PickDirectory(bool pickSource)
+    {
+        using (var dialog = new FolderBrowserDialog { Description = pickSource ? "選取影片所在的資料夾" : "選取壓縮影片的輸出資料夾", ShowNewFolderButton = !pickSource })
+        {
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            if (pickSource) source.Text = dialog.SelectedPath;
+            destination.Text = pickSource ? Path.Combine(dialog.SelectedPath, "壓縮完成") : dialog.SelectedPath;
+        }
+    }
+    protected virtual void Begin(bool sample)
     {
         if (detecting) return;
         if (!File.Exists(source.Text)) { MessageBox.Show("請先選取 MP4 影片。"); return; }
@@ -204,7 +214,7 @@ public class VideoCompressor : Form
         };
         worker.RunWorkerAsync();
     }
-    static string FormatSize(long bytes) { return (bytes/1048576.0).ToString("F1") + " MB"; }
+    protected static string FormatSize(long bytes) { return (bytes/1048576.0).ToString("F1") + " MB"; }
     [STAThread] public static int Main(string[] args)
     {
         if(args.Length >= 3 && args[0] == "--compress") { try { new VideoEngine().Compress(args[1],args[2], args.Length > 3 ? int.Parse(args[3]) : 0, args.Length > 4 && args[4] == "h264", false, delegate(int n) {}); return 0; } catch { return 1; } }
