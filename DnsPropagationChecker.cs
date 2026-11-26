@@ -21,7 +21,12 @@ internal static class DnsPropagationChecker
         Tuple.Create("SoftBank", "61.196.248.113"),
         Tuple.Create("AliDNS 主要", "223.5.5.5"), Tuple.Create("AliDNS 備用", "223.6.6.6"),
         Tuple.Create("114DNS 主要", "114.114.114.114"), Tuple.Create("114DNS 備用", "114.114.115.115"),
-        Tuple.Create("SK Broadband", "210.220.163.82"), Tuple.Create("KT Corp", "168.126.63.1"),
+        Tuple.Create("SK Broadband", "210.220.163.82"), Tuple.Create("KT Corp 主要", "168.126.63.1"),
+        Tuple.Create("KT Corp 備用", "168.126.63.2"),
+        Tuple.Create("Yandex DNS 主要（俄羅斯）", "77.88.8.8"), Tuple.Create("Yandex DNS 備用（俄羅斯）", "77.88.8.1"),
+        Tuple.Create("SingNet（新加坡）", "203.125.208.78"),
+        Tuple.Create("TM Net（馬來西亞）", "60.51.58.25"),
+        Tuple.Create("TIME（馬來西亞）", "202.184.80.21"),
         Tuple.Create("DNS4EU", "86.54.11.1"),
         Tuple.Create("ThaiNS IPv4", "203.159.77.77"), Tuple.Create("ThaiNS IPv6", "2405:3340:e000::77:77")
     };
@@ -46,7 +51,7 @@ internal static class DnsPropagationChecker
             Text = "DNS 更新檢查";
             Icon = SystemIcons.Application;
             Font = new Font("Microsoft JhengHei UI", 10);
-            ClientSize = new Size(820, 430);
+            ClientSize = new Size(1060, 500);
             MinimumSize = new Size(650, 330);
             var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(16), ColumnCount = 2, RowCount = 3 };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -68,17 +73,29 @@ internal static class DnsPropagationChecker
             grid.AllowUserToAddRows = false;
             grid.AllowUserToDeleteRows = false;
             grid.RowHeadersVisible = false;
-            grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
+            grid.ScrollBars = ScrollBars.Both;
+            grid.SelectionMode = DataGridViewSelectionMode.CellSelect;
+            grid.CellDoubleClick += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+                string value = Convert.ToString(grid.Rows[e.RowIndex].Cells[e.ColumnIndex].Value);
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    Clipboard.SetText(value);
+                    summary.Text = "已複製完整內容：" + value;
+                }
+            };
             grid.Columns.Add("server", "DNS 服務");
             grid.Columns.Add("address", "DNS 位址");
             grid.Columns.Add("ipv4", "IPv4 (A)");
             grid.Columns.Add("ipv6", "IPv6 (AAAA)");
             grid.Columns.Add("status", "狀態");
-            grid.Columns[0].FillWeight = 90;
-            grid.Columns[1].FillWeight = 105;
-            grid.Columns[2].FillWeight = 170;
-            grid.Columns[3].FillWeight = 170;
-            grid.Columns[4].FillWeight = 95;
+            grid.Columns[0].Width = 190;
+            grid.Columns[1].Width = 170;
+            grid.Columns[2].Width = 180;
+            grid.Columns[3].Width = 350;
+            grid.Columns[4].Width = 140;
             layout.Controls.Add(domain, 0, 0);
             layout.Controls.Add(query, 1, 0);
             layout.Controls.Add(summary, 0, 1);
@@ -102,7 +119,13 @@ internal static class DnsPropagationChecker
                 var tasks = Servers.Select(s => Task.Run(() => Check(s.Item1, s.Item2, host))).ToArray();
                 Result[] results = await Task.WhenAll(tasks);
                 foreach (Result result in results)
-                    grid.Rows.Add(result.Name, result.Server, Display(result.A), Display(result.Aaaa), result.Error ?? "成功");
+                {
+                    string a = result.Error == null ? Display(result.A) : "（查詢失敗）";
+                    string aaaa = result.Error == null ? Display(result.Aaaa) : "（查詢失敗）";
+                    int row = grid.Rows.Add(result.Name, result.Server, a, aaaa, result.Error ?? "成功");
+                    grid.Rows[row].Cells[2].ToolTipText = a;
+                    grid.Rows[row].Cells[3].ToolTipText = aaaa;
+                }
                 var good = results.Where(r => r.Error == null).ToArray();
                 var variants = good.Select(r => string.Join(",", r.A) + "|" + string.Join(",", r.Aaaa)).Distinct().Count();
                 summary.Text = good.Length == 0 ? "所有 DNS 查詢皆失敗；請檢查網路或防火牆是否允許 DNS (UDP 53)。" :
@@ -164,6 +187,7 @@ internal static class DnsPropagationChecker
             if ((Read(data, 2) & 0x0200) != 0) throw new Exception("回應過大（需 TCP）");
             int code = Read(data, 2) & 15;
             if (code == 3) return new string[0];
+            if (code == 2) throw new Exception("DNS 伺服器失敗 (SERVFAIL)");
             if (code != 0) throw new Exception("DNS 錯誤 " + code);
             int offset = 12;
             for (int i = 0; i < Read(data, 4); i++) { SkipName(data, ref offset); offset += 4; CheckBounds(data, offset, 0); }
