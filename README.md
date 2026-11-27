@@ -23,6 +23,7 @@
 | 影片減肥 | 盡量保留視覺畫質，壓縮 MP4 並可先試壓 | [`VideoCompressor.exe`](release/VideoCompressor/VideoCompressor.exe) | [使用說明](docs/video-compressor/README.md) |
 | 影片剪輯 | 保留 MP4 指定的起訖時間片段 | [`VideoTrimmer.exe`](release/VideoTrimmer/VideoTrimmer.exe) | [使用說明](docs/video-trimmer/README.md) |
 | 開發工具箱 | 編碼／解碼、雜湊、JSON 與 URL 格式化 | [`DevToolbox.exe`](release/DevToolbox.exe) | [使用說明](docs/dev-toolbox/README.md) |
+| IIS 檢查工具 | 檢查本機 IIS 的設定、可能相關的軟體與活動線索 | [`Check-IIS.exe`](release/Check-IIS.exe) | [使用說明](docs/check-iis/README.md) |
 
 ## 使用需求
 
