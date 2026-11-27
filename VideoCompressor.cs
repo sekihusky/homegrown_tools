@@ -53,7 +53,8 @@ public class VideoEngine
         // A real encode checks drivers and devices, not just FFmpeg's compiled encoder list.
         try
         {
-            using (var p = Start("ffmpeg.exe", "-hide_banner -nostdin -v error -f lavfi -i color=size=128x128:rate=30 -frames:v 3" + EncodingOptions(h264, 0, true, hardware) + " -f null -"))
+            // Small test frames can fall below the encoder's minimum supported dimensions.
+            using (var p = Start("ffmpeg.exe", "-hide_banner -nostdin -v error -f lavfi -i color=size=1280x720:rate=30 -frames:v 3" + EncodingOptions(h264, 0, true, hardware) + " -f null -"))
             {
                 var stdout = p.StandardOutput.ReadToEndAsync();
                 var stderr = p.StandardError.ReadToEndAsync();
