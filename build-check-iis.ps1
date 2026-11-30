@@ -10,6 +10,7 @@ $script = Join-Path $PSScriptRoot 'tools\check-iis\Check-IIS.ps1'
 $manifest = Join-Path $PSScriptRoot 'CheckIIS.manifest'
 $source = Join-Path $PSScriptRoot 'CheckIIS.cs'
 $window = Join-Path $PSScriptRoot 'CheckIISWindow.cs'
+$icon = Join-Path $PSScriptRoot 'assets\icons\check-iis.ico'
 $output = Join-Path $release 'Check-IIS.exe'
 New-Item -ItemType Directory -Force -Path $release | Out-Null
 $compilerArgs = @(
@@ -18,6 +19,7 @@ $compilerArgs = @(
     '/reference:System.Drawing.dll', '/reference:System.Windows.Forms.dll'
     "/resource:$script,Check-IIS.ps1"
     "/win32manifest:$manifest"
+    "/win32icon:$icon"
     "/out:$output"
     $source
     $window

@@ -14,6 +14,7 @@ internal sealed class CheckIISWindow : Form
 
     internal CheckIISWindow(int initialRecentDays)
     {
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Text = "IIS 檢查工具";
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Font;

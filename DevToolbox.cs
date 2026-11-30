@@ -22,6 +22,7 @@ namespace DevToolbox
 
         public MainForm()
         {
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             Text = "開發工具箱"; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(900, 650);
             MinimumSize = new Size(760, 520); Font = new Font("Microsoft JhengHei UI", 10F); BackColor = Color.FromArgb(246,248,251);
             var tabs = new TabControl { Dock = DockStyle.Fill, Padding = new Point(14, 6) };
