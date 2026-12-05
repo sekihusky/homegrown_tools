@@ -24,6 +24,28 @@ class Smoke
             }
             string preview=Path.Combine(dir,"preview.mp4"); new VideoEngine().Compress(input,preview,0,false,true,delegate(int p){});
             Assert(Math.Abs(VideoEngine.Duration(VideoEngine.Probe(preview))-10)<0.15,"Preview must be 10 seconds");
+            Assert(VideoEngine.ReadResolution(input) == new Size(320, 180), "Source resolution incorrect");
+            Assert(VideoEngine.ScaledSize(new Size(1920, 1080), 75) == new Size(1440, 810), "Scaled resolution incorrect");
+            int estimateProgress = 0;
+            long estimate = new VideoEngine().Estimate(input, 0, true, true, "cpu", 50, n => estimateProgress = n);
+            Assert(estimate > 0 && estimateProgress == 100, "Estimate did not complete");
+            foreach (bool sample in new[] { false, true })
+            {
+                string scaled = Path.Combine(dir, sample ? "scaled-preview.mp4" : "scaled.mp4");
+                new VideoEngine().Compress(input, scaled, 0, true, sample, true, "cpu", 50, n => {});
+                Assert(VideoEngine.ReadResolution(scaled) == new Size(160, 90), "Output did not use the selected resolution");
+                if (!sample)
+                {
+                    long actual = new FileInfo(scaled).Length;
+                    Assert(estimate > actual / 2 && estimate < actual * 2, "Estimate outside expected range for the test video");
+                }
+            }
+            var estimateEngine = new VideoEngine();
+            bool estimateCancelled = false;
+            try { estimateEngine.Estimate(input, 0, true, true, "cpu", 50, n => estimateEngine.Cancelled = true); }
+            catch (OperationCanceledException) { estimateCancelled = true; }
+            Assert(estimateCancelled, "Estimate cancellation failed");
+            Console.WriteLine("PASS: Source resolution, scaled preview and output, capacity estimate, estimate cancellation.");
             foreach(bool h264 in new bool[] { false, true }) foreach(string hw in new string[] { "cpu", "nvenc", "qsv", "amf" }) {
                 if(hw != "cpu" && !VideoEngine.HardwareAvailable(h264, hw)) { Console.WriteLine("Unavailable: " + hw + " h264=" + h264); continue; }
                 foreach(bool speed in new bool[] { false, true }) {
