@@ -27,25 +27,49 @@ class Smoke
             Assert(VideoEngine.ReadResolution(input) == new Size(320, 180), "Source resolution incorrect");
             Assert(VideoEngine.ScaledSize(new Size(1920, 1080), 75) == new Size(1440, 810), "Scaled resolution incorrect");
             int estimateProgress = 0;
-            long estimate = new VideoEngine().Estimate(input, 0, true, true, "cpu", 50, n => estimateProgress = n);
+            string unicodeDirectory = Directory.CreateDirectory(Path.Combine(dir, "中")).FullName;
+            string unicodeInput = Path.Combine(unicodeDirectory, Path.GetFileName(input));
+            File.Copy(input, unicodeInput);
+            long estimate;
+            var consoleEncoding = Console.OutputEncoding;
+            try
+            {
+                Console.OutputEncoding = System.Text.Encoding.GetEncoding(950);
+                Assert(VideoEngine.ReadResolution(unicodeInput) == new Size(320, 180), "Source resolution incorrect under Big5");
+                estimate = new VideoEngine().Estimate(unicodeInput, 0, true, true, "cpu", 50, n => estimateProgress = n);
+            }
+            finally { Console.OutputEncoding = consoleEncoding; }
             Assert(estimate > 0 && estimateProgress == 100, "Estimate did not complete");
+            int comparisonProgress = 0;
+            long[] compared = new VideoEngine().EstimateSizes(input, 0, true, true, "cpu", new[] { 100, 90, 80 }, n =>
+            {
+                Assert(n >= comparisonProgress && n <= 100, "Comparison progress is invalid");
+                comparisonProgress = n;
+            });
+            Assert(compared.Length == 3 && comparisonProgress == 100, "Comparison did not complete");
+            foreach (long predicted in compared) Assert(predicted > 0, "Comparison returned an empty estimate");
             foreach (bool sample in new[] { false, true })
             {
                 string scaled = Path.Combine(dir, sample ? "scaled-preview.mp4" : "scaled.mp4");
-                new VideoEngine().Compress(input, scaled, 0, true, sample, true, "cpu", 50, n => {});
+                long limit = sample ? 1 : new FileInfo(input).Length;
+                long encodedBytes = new VideoEngine().Compress(input, scaled, 0, true, sample, true, "cpu", 50, limit, n => {});
                 Assert(VideoEngine.ReadResolution(scaled) == new Size(160, 90), "Output did not use the selected resolution");
+                Assert(encodedBytes == new FileInfo(scaled).Length, "Published output size incorrect");
                 if (!sample)
                 {
                     long actual = new FileInfo(scaled).Length;
                     Assert(estimate > actual / 2 && estimate < actual * 2, "Estimate outside expected range for the test video");
                 }
             }
+            string discarded = Path.Combine(dir, "not-smaller.mp4");
+            long discardedBytes = new VideoEngine().Compress(input, discarded, 0, true, false, true, "cpu", 50, 1, n => {});
+            Assert(discardedBytes > 1 && !File.Exists(discarded), "Size protection published a larger file");
             var estimateEngine = new VideoEngine();
             bool estimateCancelled = false;
             try { estimateEngine.Estimate(input, 0, true, true, "cpu", 50, n => estimateEngine.Cancelled = true); }
             catch (OperationCanceledException) { estimateCancelled = true; }
             Assert(estimateCancelled, "Estimate cancellation failed");
-            Console.WriteLine("PASS: Source resolution, scaled preview and output, capacity estimate, estimate cancellation.");
+            Console.WriteLine("PASS: Resolution, preview, estimate, comparison, cancellation, and size protection.");
             foreach(bool h264 in new bool[] { false, true }) foreach(string hw in new string[] { "cpu", "nvenc", "qsv", "amf" }) {
                 if(hw != "cpu" && !VideoEngine.HardwareAvailable(h264, hw)) { Console.WriteLine("Unavailable: " + hw + " h264=" + h264); continue; }
                 foreach(bool speed in new bool[] { false, true }) {

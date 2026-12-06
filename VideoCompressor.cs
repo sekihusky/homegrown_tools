@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 using System.Web.Script.Serialization;
@@ -17,17 +18,27 @@ public class VideoEngine
     public static Process Start(string tool, string args)
     {
         var p = new Process();
-        p.StartInfo = new ProcessStartInfo(Path.Combine(Tools, tool), args) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        p.StartInfo = new ProcessStartInfo(Path.Combine(Tools, tool), args)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8
+        };
         p.Start(); return p;
     }
     public static Dictionary<string, object> Probe(string path)
     {
-        using (var p = Start("ffprobe.exe", "-v error -show_streams -show_format -of json " + Quote(path)))
+        const string entries = "format=duration:stream=codec_type,width,height,color_transfer:stream_side_data=rotation";
+        using (var p = Start("ffprobe.exe", "-v error -show_entries " + entries + " -of json " + Quote(path)))
         {
             var error = p.StandardError.ReadToEndAsync();
             string json = p.StandardOutput.ReadToEnd(); p.WaitForExit();
             if (p.ExitCode != 0) throw new Exception("無法讀取影片：" + error.Result);
-            return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json);
+            try { return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json); }
+            catch (ArgumentException e) { throw new InvalidDataException("無法解析 FFprobe 回傳的影片資訊。", e); }
         }
     }
     public static double Duration(Dictionary<string, object> data)
@@ -70,6 +81,10 @@ public class VideoEngine
     { Compress(input, output, quality, h264, sample, speed, hardware, 100, progress); }
 
     public void Compress(string input, string output, int quality, bool h264, bool sample, bool speed, string hardware, int scale, Action<int> progress)
+    { Compress(input, output, quality, h264, sample, speed, hardware, scale, null, progress); }
+
+    public long Compress(string input, string output, int quality, bool h264, bool sample, bool speed, string hardware, int scale,
+        long? mustBeSmallerThan, Action<int> progress)
     {
         input = Path.GetFullPath(input); output = Path.GetFullPath(output);
         if (!File.Exists(input)) throw new Exception("找不到來源影片。");
@@ -80,7 +95,8 @@ public class VideoEngine
         CheckVideo(video);
         double duration = Duration(info); if (sample) duration = Math.Min(duration, 10);
         double encodedDuration;
-        Encode(input, output, quality, h264, speed, hardware, scale, video, 0, sample ? 10 : 0, duration, progress, out encodedDuration);
+        return Encode(input, output, quality, h264, speed, hardware, scale, video, 0, sample ? 10 : 0, duration,
+            sample ? null : mustBeSmallerThan, progress, out encodedDuration);
     }
 
     static Dictionary<string, object> FirstVideo(Dictionary<string, object> info)
@@ -124,6 +140,9 @@ public class VideoEngine
     }
 
     public long Estimate(string input, int quality, bool h264, bool speed, string hardware, int scale, Action<int> progress)
+    { return EstimateSizes(input, quality, h264, speed, hardware, new[] { scale }, progress)[0]; }
+
+    public long[] EstimateSizes(string input, int quality, bool h264, bool speed, string hardware, int[] scales, Action<int> progress)
     {
         var info = Probe(input);
         var video = FirstVideo(info);
@@ -131,6 +150,19 @@ public class VideoEngine
         double duration = Duration(info);
         if (duration <= 0 || double.IsInfinity(duration) || double.IsNaN(duration))
             throw new Exception("無法取得影片片長。");
+        var estimates = new long[scales.Length];
+        for (int i = 0; i < scales.Length; i++)
+        {
+            int completed = i;
+            estimates[i] = EstimateSize(input, quality, h264, speed, hardware, scales[i], video, duration,
+                n => progress((completed * 100 + n) / scales.Length));
+        }
+        return estimates;
+    }
+
+    long EstimateSize(string input, int quality, bool h264, bool speed, string hardware, int scale,
+        Dictionary<string, object> video, double duration, Action<int> progress)
+    {
         int count = duration <= 9 ? 1 : 3;
         double sampledSeconds = 0;
         long sampledBytes = 0;
@@ -141,7 +173,7 @@ public class VideoEngine
             double length = count == 1 ? duration : 3;
             double encodedDuration;
             sampledBytes += Encode(input, null, quality, h264, speed, hardware, scale, video, start, count == 1 ? 0 : length,
-                length, n => progress((completed * 100 + n) / count), out encodedDuration);
+                length, null, n => progress((completed * 100 + n) / count), out encodedDuration);
             sampledSeconds += encodedDuration;
         }
         if (sampledSeconds <= 0) throw new Exception("無法取得試壓片段長度。");
@@ -150,7 +182,8 @@ public class VideoEngine
     }
 
     long Encode(string input, string output, int quality, bool h264, bool speed, string hardware, int scale,
-        Dictionary<string, object> video, double start, double limit, double duration, Action<int> progress, out double encodedDuration)
+        Dictionary<string, object> video, double start, double limit, double duration, long? mustBeSmallerThan,
+        Action<int> progress, out double encodedDuration)
     {
         EncoderUsed = hardware == "cpu" ? "CPU" : hardware.ToUpperInvariant();
         string directory = output == null ? Path.GetTempPath() : Path.GetDirectoryName(output);
@@ -192,7 +225,8 @@ public class VideoEngine
             if (bytes == 0) throw new Exception("沒有產生有效的輸出檔。");
             encodedDuration = Duration(Probe(temp));
             if (Cancelled) throw new OperationCanceledException();
-            if (output != null) File.Move(temp, output);
+            if (output != null && (!mustBeSmallerThan.HasValue || bytes < mustBeSmallerThan.Value))
+                File.Move(temp, output);
             progress(100);
             return bytes;
         }
@@ -203,8 +237,11 @@ public class VideoEngine
 public class VideoCompressor : Form
 {
     static readonly int[] scales = { 100, 90, 80, 75, 67, 50 };
+    static readonly int[] comparisonScales = { 100, 90, 80 };
     readonly ComboBox resolution = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
     readonly Button estimate = new Button();
+    readonly Button compare = new Button();
+    readonly CheckBox discardLarger = new CheckBox();
     Label sourceResolution;
     bool hasEstimate;
     protected TextBox source = new TextBox(), destination = new TextBox();
@@ -234,10 +271,10 @@ public class VideoCompressor : Form
         AddLabel("硬體加速（編碼）", 268, 354, 300, 24); acceleration.SetBounds(268, 382, 445, 30); acceleration.DropDownStyle = ComboBoxStyle.DropDownList; acceleration.Items.Add("偵測中…"); acceleration.SelectedIndex = 0; acceleration.Enabled = false; Controls.Add(acceleration);
         codec.SelectedIndexChanged += delegate { RefreshHardware(); };
         Shown += delegate { DetectHardware(); };
-        int actionY = batch ? 446 : 506;
+        int actionY = batch ? 446 : 535;
         if (!batch)
         {
-            ClientSize = new Size(740, 675); MinimumSize = Size;
+            ClientSize = new Size(740, 704); MinimumSize = Size;
             sourceResolution = AddLabel("原始解析度：選取影片後顯示", 26, 428, 660, 24);
             AddLabel("輸出解析度", 26, 465, 110, 26);
             resolution.SetBounds(135, 458, 390, 30);
@@ -246,6 +283,13 @@ public class VideoCompressor : Form
             resolution.Enabled = false;
             Controls.Add(resolution);
             source.TextChanged += delegate { ReadSourceResolution(); };
+            Setup(compare, "比較三種解析度", 548, 454, 165);
+            compare.Enabled = false;
+            compare.Click += delegate { Execute(false, true, true); };
+            discardLarger.Text = "壓完沒變小就丟棄新檔";
+            discardLarger.Checked = true;
+            discardLarger.SetBounds(26, 494, 310, 26);
+            Controls.Add(discardLarger);
             Setup(estimate, "快速預估", 348, actionY, 110);
             estimate.Enabled = false;
             estimate.Click += delegate { Execute(false, true); };
@@ -267,6 +311,8 @@ public class VideoCompressor : Form
         cancel.Enabled = busy;
         resolution.Enabled = !busy && resolution.Items.Count > 1;
         estimate.Enabled = !busy && !detecting && source.Text.Length > 0;
+        compare.Enabled = !detecting && resolution.Enabled;
+        discardLarger.Enabled = !busy;
     }
 
     void ClearEstimate()
@@ -285,6 +331,7 @@ public class VideoCompressor : Form
         resolution.Items.Add("保留原始尺寸");
         resolution.SelectedIndex = 0;
         resolution.Enabled = false;
+        compare.Enabled = false;
         estimate.Enabled = !detecting;
         sourceResolution.Text = "正在讀取原始解析度…";
         var reader = new BackgroundWorker();
@@ -301,6 +348,7 @@ public class VideoCompressor : Form
                 resolution.Items.Add(scales[i] + "% · " + FormatResolution(VideoEngine.ScaledSize(original, scales[i])));
             resolution.SelectedIndex = 0;
             resolution.Enabled = worker == null || !worker.IsBusy;
+            compare.Enabled = !detecting && resolution.Enabled;
         };
         reader.RunWorkerAsync();
     }
@@ -328,6 +376,7 @@ public class VideoCompressor : Form
         detector.RunWorkerCompleted += delegate {
             detecting = false; RefreshHardware(); acceleration.Enabled = run.Enabled = preview.Enabled = true;
             estimate.Enabled = sourceResolution != null && source.Text.Length > 0;
+            compare.Enabled = resolution.Enabled && resolution.Items.Count > 1;
             status.Text = sourceResolution == null ? "硬體偵測完成；自動模式無可用硬體時使用 CPU。建議先試壓前 10 秒。" :
                 "選好輸出解析度後，可快速預估容量或試壓前 10 秒比較畫質。";
         };
@@ -344,7 +393,7 @@ public class VideoCompressor : Form
     }
     protected virtual void Begin(bool sample) { Execute(sample, false); }
 
-    void Execute(bool sample, bool estimating)
+    void Execute(bool sample, bool estimating, bool comparing = false)
     {
         if (detecting) return;
         if (!File.Exists(source.Text)) { MessageBox.Show("請先選取 MP4 影片。"); return; }
@@ -356,37 +405,102 @@ public class VideoCompressor : Form
         var devices = available[h264];
         string hardware = acceleration.SelectedIndex == 1 || devices.Count == 0 ? "cpu" : devices[acceleration.SelectedIndex == 0 ? 0 : acceleration.SelectedIndex - 2];
         int scale = scales[Math.Max(0, resolution.SelectedIndex)];
+        bool protectSize = !sample && !estimating && discardLarger.Checked;
         long before = 0;
         hasEstimate = false;
-        engine = new VideoEngine(); bar.Value = 0; Busy(true); status.Text = estimating ? "正在取樣編碼以預估容量…" : "正在分析與壓縮，請稍候…";
+        engine = new VideoEngine(); bar.Value = 0; Busy(true);
+        status.Text = comparing ? "正在用相同片段比較三種解析度…" : estimating ? "正在取樣編碼以預估容量…" : "正在分析與壓縮，請稍候…";
         worker = new BackgroundWorker { WorkerReportsProgress = true };
         worker.DoWork += delegate(object sender, DoWorkEventArgs e)
         {
             before = new FileInfo(input).Length;
             Action<int> progress = n => worker.ReportProgress(n);
-            if (estimating) e.Result = engine.Estimate(input, q, h264, speed, hardware, scale, progress);
-            else engine.Compress(input, output, q, h264, sample, speed, hardware, scale, progress);
+            if (comparing) e.Result = engine.EstimateSizes(input, q, h264, speed, hardware, comparisonScales, progress);
+            else if (estimating) e.Result = engine.Estimate(input, q, h264, speed, hardware, scale, progress);
+            else e.Result = engine.Compress(input, output, q, h264, sample, speed, hardware, scale,
+                protectSize ? (long?)before : null, progress);
         };
         worker.ProgressChanged += delegate(object sender, ProgressChangedEventArgs e) { bar.Value = e.ProgressPercentage; status.Text = engine.EncoderUsed + (estimating ? " · 預估進度 " : " · 壓縮進度 ") + e.ProgressPercentage + "%"; };
         worker.RunWorkerCompleted += delegate(object sender, RunWorkerCompletedEventArgs e)
         {
             Busy(false);
             if(e.Error != null) { status.Text = e.Error is OperationCanceledException ? "已取消，原檔保留。" : (estimating ? "預估失敗，原檔保留。" : "壓縮失敗，原檔保留。"); if(!(e.Error is OperationCanceledException)) MessageBox.Show(e.Error.Message, "無法完成"); return; }
-            if (estimating)
+            if (comparing)
             {
-                long predicted = (long)e.Result;
-                double difference = 100.0 * (predicted - before) / before;
-                string change = difference > 0 ? "可能增加 " + difference.ToString("F1") + "%（約多 " + FormatSize(predicted - before) + "）" :
-                    difference < 0 ? "約省 " + FormatSize(before - predicted) + "（" + (-difference).ToString("F1") + "%）" : "容量約相同";
-                status.Text = "原檔 " + FormatSize(before) + " → 預估 " + FormatSize(predicted) + "，" + change +
-                    "\r\n取樣預估，實際容量可能有差異。可調整解析度後重新預估。";
-                hasEstimate = true;
+                ShowComparison(before, (long[])e.Result);
                 return;
             }
-            lastOutput = output; folder.Enabled = true; long after = new FileInfo(output).Length;
+            if (estimating)
+            {
+                ShowEstimate(before, (long)e.Result);
+                return;
+            }
+            long after = (long)e.Result;
+            if (protectSize && after >= before)
+            {
+                status.Text = "原檔 " + FormatSize(before) + " → 壓縮結果 " + FormatSize(after) + "。容量未縮小，已丟棄新檔。";
+                return;
+            }
+            lastOutput = output; folder.Enabled = true;
             status.Text = engine.EncoderUsed + " · " + (sample ? "試壓完成：" + FormatSize(after) + "。請播放比較畫質；試壓大小不能直接與整支影片比較。" : "完成：" + FormatSize(before) + " → " + FormatSize(after) + (after < before ? "，減少 " + (100.0 * (before-after)/before).ToString("F1") + "%" : "。此設定未縮小，可試用其他壓縮程度。"));
         };
         worker.RunWorkerAsync();
+    }
+
+    static string EstimateChange(long before, long predicted)
+    {
+        double difference = 100.0 * (predicted - before) / before;
+        if (predicted > before) return "約多 " + FormatSize(predicted - before) + "（" + difference.ToString("F1") + "%）";
+        if (predicted < before) return "約省 " + FormatSize(before - predicted) + "（" + (-difference).ToString("F1") + "%）";
+        return "容量約相同";
+    }
+
+    void ShowEstimate(long before, long predicted)
+    {
+        status.Text = "原檔 " + FormatSize(before) + " → 預估 " + FormatSize(predicted) + "，" + EstimateChange(before, predicted) +
+            "\r\n取樣預估，實際容量可能有差異。可調整解析度後重新預估。";
+        hasEstimate = true;
+    }
+
+    void ShowComparison(long before, long[] estimates)
+    {
+        status.Text = "比較完成。選擇一個解析度即可套用。";
+        using (var dialog = new Form { Text = "比較三種解析度", ClientSize = new Size(660, 248),
+            StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog,
+            MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false, Font = Font })
+        {
+            var detail = new Label { Text = "原檔 " + FormatSize(before) + "。使用相同取樣片段，實際容量可能有差異。" };
+            detail.SetBounds(16, 16, 628, 30);
+            var results = new ListView { View = View.Details, FullRowSelect = true, MultiSelect = false, HideSelection = false,
+                HeaderStyle = ColumnHeaderStyle.Nonclickable };
+            results.SetBounds(16, 50, 628, 133);
+            results.Columns.Add("輸出解析度", 260);
+            results.Columns.Add("預估容量", 130);
+            results.Columns.Add("與原檔相比", 225);
+            for (int i = 0; i < estimates.Length; i++)
+            {
+                int index = Array.IndexOf(scales, comparisonScales[i]);
+                results.Items.Add(new ListViewItem(new[] { resolution.Items[index].ToString(), FormatSize(estimates[i]),
+                    EstimateChange(before, estimates[i]) }) { Tag = index });
+            }
+            var apply = new Button { Text = "套用解析度", DialogResult = DialogResult.OK, Enabled = false };
+            apply.SetBounds(400, 197, 118, 36);
+            var close = new Button { Text = "關閉", DialogResult = DialogResult.Cancel };
+            close.SetBounds(526, 197, 118, 36);
+            results.SelectedIndexChanged += delegate { apply.Enabled = results.SelectedItems.Count == 1; };
+            int selectedIndex = -1;
+            apply.Click += delegate { selectedIndex = results.SelectedIndices[0]; };
+            dialog.Controls.AddRange(new Control[] { detail, results, apply, close });
+            dialog.AcceptButton = apply;
+            dialog.CancelButton = close;
+            if (dialog.ShowDialog(this) == DialogResult.OK && selectedIndex >= 0)
+            {
+                resolution.SelectedIndex = (int)results.Items[selectedIndex].Tag;
+                ShowEstimate(before, estimates[selectedIndex]);
+                return;
+            }
+        }
+        status.Text = "比較完成。可再次開啟比較並套用解析度。";
     }
     protected static string FormatSize(long bytes) { return (bytes/1048576.0).ToString("F1") + " MB"; }
     [STAThread] public static int Main(string[] args)
