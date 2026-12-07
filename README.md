@@ -27,6 +27,7 @@
 | 影片剪輯 | 保留 MP4 指定的起訖時間片段 | [`VideoTrimmer.exe`](release/VideoTrimmer/VideoTrimmer.exe) | [使用說明](docs/video-trimmer/README.md) | [ffmpeg.exe](build-video-trimmer.ps1) |
 | 開發工具箱 | 編碼／解碼、雜湊、JSON 與 URL 格式化 | [`DevToolbox.exe`](release/DevToolbox.exe) | [使用說明](docs/dev-toolbox/README.md) | — |
 | IIS 檢查工具 | 檢查本機 IIS 的設定、可能相關的軟體與活動線索 | [`Check-IIS.exe`](release/Check-IIS.exe) | [使用說明](docs/check-iis/README.md) | — |
+| 個人待辦 Todo | 在本機新增、整理及追蹤待辦事項 | [`PersonalTodo.exe`](release/PersonalTodo.exe) | [使用說明](docs/personal-todo/README.md) | — |
 | 工具總覽 | 瀏覽工具、了解用途並開啟對應程式 | [`ToolLauncher.exe`](release/ToolLauncher.exe) | [使用說明](docs/tool-launcher/README.md) | — |
 
 ## 使用需求

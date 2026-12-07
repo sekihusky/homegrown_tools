@@ -32,7 +32,7 @@ internal sealed class ToolLauncher : Form
     }
 
     private static readonly Regex CatalogRow = new Regex(
-        @"^\|\s*(?<name>[^|]+?)\s*\|\s*(?<description>[^|]+?)\s*\|\s*\[[^\]]+\]\(release/(?<exe>[^)]+\.exe)\)\s*\|\s*\[[^\]]+\]\((?<docs>docs/[^)]+\.md)\)\s*\|(?:\s*(?:—|\[(?<deps>[^|\]]+)\]\((?<script>build-[a-z0-9-]+\.ps1)\))\s*\|)?$",
+        @"^\|\s*(?<name>[^|]+?)\s*\|\s*(?<description>[^|]+?)\s*\|\s*\[[^\]]+\]\((?:release/(?<exe>[^)]+\.exe)|(?<cmd>Start-[a-z0-9-]+\.cmd))\)\s*\|\s*\[[^\]]+\]\((?<docs>docs/[^)]+\.md)\)\s*\|(?:\s*(?:—|\[(?<deps>[^|\]]+)\]\((?<script>build-[a-z0-9-]+\.ps1)\))\s*\|)?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static readonly Color Background = Color.FromArgb(19, 26, 39);
@@ -274,7 +274,9 @@ internal sealed class ToolLauncher : Form
             if (!row.Success)
                 continue;
 
-            string executable = ResolvePath(release, row.Groups["exe"].Value);
+            string executable = row.Groups["cmd"].Success
+                ? ResolvePath(root, row.Groups["cmd"].Value)
+                : ResolvePath(release, row.Groups["exe"].Value);
             string documentation = ResolvePath(Path.Combine(root, "docs"), row.Groups["docs"].Value.Substring(5));
             if (executable == null || documentation == null || !seen.Add(executable))
                 continue;

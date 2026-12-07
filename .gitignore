@@ -9,6 +9,11 @@
 /packages/SSH.NET.2020.0.2/lib/net40/*
 !/packages/SSH.NET.2020.0.2/lib/net40/Renci.SshNet.dll
 /.build/
+/data/
+todo.sqlite
+todo.sqlite-*
+personal-todo-*.sqlite
+before-restore-*.sqlite
 
 # Large third-party runtime is downloaded by build-video-compressor.ps1
 /release/VideoCompressor/ffmpeg.exe
