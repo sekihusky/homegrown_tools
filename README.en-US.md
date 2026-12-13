@@ -2,7 +2,7 @@
 
 [繁體中文](README.md) · [简体中文](README.zh-CN.md) · [English](README.en-US.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-26 portable tools for Windows 10 and 11. Open [Tool Launcher](release/ToolLauncher.exe) and press Ctrl+F to search, or choose a tool below. Esc returns to the home screen. Keep each tool’s dependencies in its folder.
+27 portable tools for Windows 10 and 11. Open [Tool Launcher](release/ToolLauncher.exe) and press Ctrl+F to search, or choose a tool below. Esc returns to the home screen. Keep each tool’s dependencies in its folder.
 
 The interface follows the Windows display language and falls back to English. Choose a language at the top of the launcher. Other tools pick up the change at their next launch. Select Help on a card for localized instructions.
 
@@ -25,6 +25,7 @@ Some features need internet access or administrator privileges. See the [build n
 ## Networking
 
 - [Network Repair](release/NetworkHelper.exe) — Flush DNS, renew DHCP and check network settings and connectivity
+- [Network Path Diagnostics](release/PathDiagnostics.exe) — Trace hops, latency and packet loss with tracert and pathping
 - [Port Tester](release/PortChecker.exe) — Test TCP connections, TLS handshakes and certificates
 - [Hosts Editor](release/HostsFileEditor.exe) — Search, edit, disable and back up Windows hosts entries
 - [LAN Device Scanner](release/LanDeviceScanner.exe) — List IP addresses, names, device types and MAC addresses on a /24 network

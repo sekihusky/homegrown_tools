@@ -2,7 +2,7 @@
 
 [繁體中文](README.md) · [简体中文](README.zh-CN.md) · [English](README.en-US.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-Windows 10・11 用のポータブルツール 26 本です。[ツール一覧](release/ToolLauncher.exe) で Ctrl+F を押して検索するか、以下の表から選択します。Esc でホームに戻ります。各ツールのフォルダーは依存ファイルと一緒にコピーしてください。
+Windows 10・11 用のポータブルツール 27 本です。[ツール一覧](release/ToolLauncher.exe) で Ctrl+F を押して検索するか、以下の表から選択します。Esc でホームに戻ります。各ツールのフォルダーは依存ファイルと一緒にコピーしてください。
 
 Windows の表示言語を使用し、未対応の言語では英語になります。一覧上部で言語を選択すると、他のツールは次回の起動時に切り替わります。各カードの「使い方」で説明を表示できます。
 
@@ -25,6 +25,7 @@ Windows の表示言語を使用し、未対応の言語では英語になりま
 ## ネットワーク管理
 
 - [ネットワーク修復](release/NetworkHelper.exe) — DNS キャッシュのクリア、DHCP IP、ネットワーク設定、DNS/Ping テストの更新
+- [ネットワーク経路診断](release/PathDiagnostics.exe) — tracert と pathping で経路・遅延・パケット損失を確認
 - [ポート接続テスト](release/PortChecker.exe) — Telnet に依存せずに TCP ポート、SSL/TLS ハンドシェイク、証明書ステータスをテストします。
 - [Hosts ファイル編集](release/HostsFileEditor.exe) — Windows ホスト ルールの検索、編集、非アクティブ化、バックアップ
 - [LAN 機器スキャン](release/LanDeviceScanner.exe) — 同じ C クラス ネットワーク セグメント内で使用されている IP、名前、タイプ、および MAC を検索します

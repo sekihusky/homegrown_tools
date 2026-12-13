@@ -1107,3 +1107,35 @@ DNS 更新檢查工具	DNS 更新检查	DNS Propagation	DNS 反映状況	DNS 전
 最近 7 天找到 {0} 筆符合條件的儲存事件。	最近 7 天找到 {0} 条符合条件的存储事件。	Matching storage events in the last 7 days: {0}.	過去 7 日間の該当する記憶域イベントは {0} 件です。	최근 7일간 조건에 맞는 저장소 이벤트가 {0}개 있습니다.
 目前僅能讀取實體磁碟清單，無法標示 Windows 所在磁碟。	只能读取物理磁盘列表，无法识别 Windows 所在的磁盘。	Only physical disks are available. The Windows disk cannot be identified.	物理ディスクの一覧のみ取得できました。Windows のあるディスクを特定できません。	물리 디스크 목록만 읽을 수 있어 Windows가 설치된 디스크를 식별할 수 없습니다.
 （已使用）	（已使用）	(used)	（使用済み）	(사용됨)
+網路路徑診斷	网络路径诊断	Network Path Diagnostics	ネットワーク経路診断	네트워크 경로 진단
+使用 tracert 與 pathping 追蹤路徑、延遲及封包遺失	使用 tracert 和 pathping 检查路径、延迟和丢包	Trace hops, latency and packet loss with tracert and pathping	tracert と pathping で経路・遅延・パケット損失を確認	tracert와 pathping으로 경로, 지연 및 패킷 손실 확인
+請輸入有效的主機名稱、IP 或 HTTP(S) 網址。	请输入有效的主机名、IP 或 HTTP(S) 网址。	Enter a valid host, IP address or HTTP(S) URL.	有効なホスト名、IP または HTTP(S) URL を入力してください。	올바른 호스트 이름, IP 또는 HTTP(S) URL을 입력하세요.
+沒有可解析的節點，請查看原始輸出。	没有可解析的节点，请查看原始输出。	No hops could be parsed. Check the raw output.	経路を解析できません。元の出力を確認してください。	홉을 분석할 수 없습니다. 원본 출력을 확인하세요.
+未確認抵達目標，可能是 ICMP 受限或路徑中斷。	未确认到达目标，可能是 ICMP 受限或路径中断。	Destination unconfirmed. ICMP may be filtered or the path interrupted.	到達未確認。ICMP 制限または経路障害の可能性があります。	목적지 도달 미확인. ICMP 제한 또는 경로 단절일 수 있습니다.
+已抵達目標。完整診斷可測量封包遺失率。	已到达目标。完整诊断可测量丢包率。	Destination reached. Run full diagnostics to measure packet loss.	到達しました。詳細診断でパケット損失率を測定できます。	목적지 도달. 전체 진단으로 패킷 손실률을 측정할 수 있습니다.
+已抵達目標，但未取得完整統計。請查看原始輸出。	已到达目标，但统计不完整。请查看原始输出。	Destination reached. Statistics incomplete. Check the raw output.	到達しましたが統計が不完全です。元の出力を確認してください。	목적지에 도달했지만 통계가 불완전합니다. 원본 출력을 확인하세요.
+目標未測得丟包。中間節點可能限制 ICMP 回應。	目标未测得丢包。中间节点可能限制 ICMP 响应。	No loss at the destination. Intermediate hops may limit ICMP replies.	宛先の損失はありません。途中で ICMP 応答が制限されている可能性があります。	목적지 손실 없음. 중간 홉이 ICMP 응답을 제한할 수 있습니다.
+本次測試未測得目標丟包。	本次测试未测得目标丢包。	No packet loss measured at the destination.	宛先でパケット損失は検出されませんでした。	목적지에서 패킷 손실이 감지되지 않았습니다.
+目標丟包 {0}%。第 {1} 跳起連續測得丟包，請重測確認。	目标丢包 {0}%。从第 {1} 跳起连续测得丢包，请重测确认。	Destination loss: {0}%. Loss observed from hop {1} onward. Retest to confirm.	宛先の損失率は {0}%。ホップ {1} 以降で連続して損失を検出。再測定してください。	목적지 손실률 {0}%. {1}번 홉부터 연속 손실이 감지되었습니다. 다시 확인하세요.
+快速追蹤	快速跟踪	Quick trace	簡易追跡	빠른 추적
+完整診斷	完整诊断	Full diagnostics	詳細診断	전체 진단
+每跳次數	每跳次数	Probes per hop	各ホップの回数	홉당 횟수
+逾時 (ms)	超时 (ms)	Timeout (ms)	タイムアウト (ms)	시간 제한 (ms)
+開始診斷	开始诊断	Start diagnostics	診断開始	진단 시작
+輸入主機名稱、IP 或網址。完整診斷可能需要數分鐘。	输入主机名、IP 或网址。完整诊断可能需要几分钟。	Enter a host, IP or URL. Full diagnostics may take several minutes.	ホスト名、IP または URL を入力してください。詳細診断には数分かかる場合があります。	호스트 이름, IP 또는 URL을 입력하세요. 전체 진단은 몇 분 걸릴 수 있습니다.
+路徑圖	路径图	Route map	経路図	경로도
+原始輸出	原始输出	Raw output	元の出力	원본 출력
+中間節點可能限制 ICMP。請比對後續節點與目標，勿單憑丟包率判定故障。	中间节点可能限制 ICMP。请对比后续节点和目标，不要仅凭丢包率判断故障。	Hops may limit ICMP. Compare later hops and the destination before diagnosing a fault.	ICMP 応答を制限する機器があります。後続ホップや宛先と比較して判断してください。	중간 홉은 ICMP를 제한할 수 있습니다. 이후 홉과 목적지를 비교한 뒤 판단하세요.
+跳數	跳数	Hop	ホップ	홉
+累計丟包	累计丢包	Path loss	累積損失	누적 손실
+節點丟包	节点丢包	Node loss	ノード損失	노드 손실
+鏈路丟包	链路丢包	Link loss	リンク損失	링크 손실
+本機端	本机	Local	ローカル	로컬
+未回應	无响应	No reply	応答なし	응답 없음
+測得丟包	测得丢包	Loss	損失あり	손실 감지
+已識別	已识别	Identified	検出済み	감지됨
+有回應	有响应	Responded	応答あり	응답 있음
+正在解析主機…	正在解析主机…	Resolving host…	名前解決中…	호스트 확인 중…
+主機解析逾時。	主机解析超时。	Host lookup timed out.	名前解決がタイムアウトしました。	호스트 조회 시간이 초과되었습니다.
+診斷失敗（代碼 {0}），請查看原始輸出。	诊断失败（代码 {0}），请查看原始输出。	Diagnostics failed (code {0}). Check the raw output.	診断失敗（コード {0}）。元の出力を確認してください。	진단 실패(코드 {0}). 원본 출력을 확인하세요.
+診斷失敗：	诊断失败：	Diagnostics failed:	診断失敗：	진단 실패:

@@ -2,7 +2,7 @@
 
 [繁體中文](README.md) · [简体中文](README.zh-CN.md) · [English](README.en-US.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-适用于 Windows 10 和 11 的 26 个便携工具。打开[工具总览](release/ToolLauncher.exe)，按 Ctrl+F 搜索，或从下表选择工具。按 Esc 返回主页。请保留各工具文件夹中的依赖文件。
+适用于 Windows 10 和 11 的 27 个便携工具。打开[工具总览](release/ToolLauncher.exe)，按 Ctrl+F 搜索，或从下表选择工具。按 Esc 返回主页。请保留各工具文件夹中的依赖文件。
 
 默认跟随 Windows 显示语言，不支持的语言使用英文。在工具总览上方切换语言，其他程序在下次启动时生效。点击工具卡片上的“使用说明”查看本地化帮助。
 
@@ -25,6 +25,7 @@
 ## 网络管理
 
 - [网络修复助手](release/NetworkHelper.exe) — 清除 DNS 缓存、更新 DHCP IP、网络设置及 DNS／Ping 测试
+- [网络路径诊断](release/PathDiagnostics.exe) — 使用 tracert 和 pathping 检查路径、延迟和丢包
 - [端口连接测试](release/PortChecker.exe) — 不依赖 Telnet，测试 TCP Port、SSL/TLS 握手与证书状态
 - [Hosts 文件编辑器](release/HostsFileEditor.exe) — 搜索、编辑、停用及备份 Windows hosts 规则
 - [局域网设备扫描](release/LanDeviceScanner.exe) — 搜索同一 C Class 网段内使用中的 IP、名称、类型与 MAC

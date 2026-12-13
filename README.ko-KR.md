@@ -2,7 +2,7 @@
 
 [繁體中文](README.md) · [简体中文](README.zh-CN.md) · [English](README.en-US.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-Windows 10 및 11에서 사용할 수 있는 휴대용 도구 26개입니다. [도구 모음](release/ToolLauncher.exe)에서 Ctrl+F로 검색하거나 아래 표에서 선택하세요. Esc로 홈에 돌아갑니다. 각 도구의 폴더에 필요한 파일을 함께 보관하세요.
+Windows 10 및 11에서 사용할 수 있는 휴대용 도구 27개입니다. [도구 모음](release/ToolLauncher.exe)에서 Ctrl+F로 검색하거나 아래 표에서 선택하세요. Esc로 홈에 돌아갑니다. 각 도구의 폴더에 필요한 파일을 함께 보관하세요.
 
 Windows 표시 언어를 따르며 지원하지 않는 언어는 영어로 표시합니다. 상단에서 언어를 변경하면 다른 도구는 다음 실행 때 적용됩니다. 카드의 도움말에서 사용법을 확인하세요.
 
@@ -25,6 +25,7 @@ Windows 표시 언어를 따르며 지원하지 않는 언어는 영어로 표�
 ## 네트워크 관리
 
 - [네트워크 복구](release/NetworkHelper.exe) — DNS 캐시 지우기, DHCP IP 업데이트, 네트워크 설정 및 DNS/Ping 테스트
+- [네트워크 경로 진단](release/PathDiagnostics.exe) — tracert와 pathping으로 경로, 지연 및 패킷 손실 확인
 - [포트 연결 테스트](release/PortChecker.exe) — Telnet에 의존하지 않고 TCP 포트, SSL/TLS 핸드셰이크 및 인증서 상태를 테스트합니다.
 - [Hosts 파일 편집기](release/HostsFileEditor.exe) — Windows 호스트 규칙 검색, 편집, 비활성화 및 백업
 - [LAN 장치 검색](release/LanDeviceScanner.exe) — 동일한 C 클래스 네트워크 세그먼트 내에서 사용 중인 IP, 이름, 유형 및 MAC 검색

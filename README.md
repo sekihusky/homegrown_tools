@@ -8,7 +8,7 @@
 
 ## 介面語言
 
-工具總覽與 26 個工具預設跟隨 Windows 顯示語言，支援繁體中文、簡體中文、英文、日文和韓文。其他語言預設使用英文。日期及數值沿用 Windows 地區格式，技術輸出依來源顯示。
+工具總覽與 27 個工具預設跟隨 Windows 顯示語言，支援繁體中文、簡體中文、英文、日文和韓文。其他語言預設使用英文。日期及數值沿用 Windows 地區格式，技術輸出依來源顯示。
 
 從工具總覽上方的語言選單切換，總覽會重新開啟。已開啟的工具在下次啟動時套用。選擇「自動偵測」可恢復跟隨 Windows。偏好只儲存在 `%LOCALAPPDATA%\HomegrownTools\language.json`。介面和說明翻譯已內嵌，可離線使用。
 
@@ -26,6 +26,7 @@
 | SSL 憑證到期檢測 | 選取本機憑證，查看到期日、剩餘天數與憑證鏈 | [`SslCertificateChecker.exe`](release/SslCertificateChecker.exe) | [使用說明](docs/ssl-certificate-checker/README.md) | — | 網站與網域 |
 | HTTP 協定檢測 | 輸入網址實測 HTTP/1.1、HTTP/2、HTTP/3，顯示狀態碼與耗時 | [`HttpProtocolChecker.exe`](release/HttpProtocolChecker/HttpProtocolChecker.exe) | [使用說明](docs/http-protocol-checker/README.md) | [curl.exe, libcurl-x64.dll](build-http-protocol-checker.ps1) | 網站與網域 |
 | 網路修復小幫手 | 清除 DNS 快取、更新 DHCP IP、網路設定及 DNS／Ping 測試 | [`NetworkHelper.exe`](release/NetworkHelper.exe) | [使用說明](docs/network-helper/README.md) | — | 網路管理 |
+| 網路路徑診斷 | 使用 tracert 與 pathping 追蹤路徑、延遲及封包遺失 | [`PathDiagnostics.exe`](release/PathDiagnostics.exe) | [使用說明](docs/path-diagnostics/README.md) | — | 網路管理 |
 | Port 連線測試工具 | 不依賴 Telnet，測試 TCP Port、SSL/TLS 握手與憑證狀態 | [`PortChecker.exe`](release/PortChecker.exe) | [使用說明](docs/port-checker/README.md) | — | 網路管理 |
 | 網域 IP / DNS 查詢工具 | 查詢網域註冊日期、DNS，以及 IP 的 ISP／ASN／推估地區 | [`DomainDnsTool.exe`](release/DomainDnsTool.exe) | [使用說明](docs/domain-dns-tool/README.md) | — | 網站與網域 |
 | DNS 更新檢查工具 | 比較主要公共 DNS 的 A／AAAA 回應，查看 IP 是否一致 | [`DnsPropagationChecker.exe`](release/DnsPropagationChecker.exe) | [使用說明](docs/dns-propagation-checker/README.md) | — | 網站與網域 |
