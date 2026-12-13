@@ -1,0 +1,199 @@
+using System;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Security.Principal;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace DiskHealthChecker
+{
+    internal static class Program
+    {
+        [STAThread]
+        private static void Main()
+        {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new MainForm());
+        }
+    }
+
+    internal static class StorageQuery
+    {
+        internal const string Disks = "Disks";
+        internal const string Events = "Events";
+
+        internal static async Task<string> ReadAsync(string section)
+        {
+            string script;
+            using (var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("Get-DiskHealth.ps1")))
+                script = reader.ReadToEnd();
+
+            string command = "& {\n" + script + "\n} -Section " + section;
+            string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(command));
+            string powershell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
+            var start = new ProcessStartInfo(powershell, "-NoLogo -NoProfile -NonInteractive -OutputFormat Text -EncodedCommand " + encoded)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8
+            };
+            using (Process process = Process.Start(start))
+            {
+                Task<string> output = process.StandardOutput.ReadToEndAsync();
+                Task<string> errors = process.StandardError.ReadToEndAsync();
+                if (!await Task.Run(() => process.WaitForExit(45000)).ConfigureAwait(false))
+                {
+                    try { process.Kill(); }
+                    catch (InvalidOperationException) { }
+                    return "查詢逾時，請重新檢查。";
+                }
+                string report = (await output.ConfigureAwait(false)).TrimEnd();
+                string error = (await errors.ConfigureAwait(false)).Trim();
+                if (process.ExitCode != 0)
+                    return report + (report.Length > 0 ? "\r\n\r\n" : "") + "查詢失敗。" + (error.Length > 0 ? "\r\n" + error : "");
+                return report.Length > 0 ? report : "Windows 未傳回查詢結果。";
+            }
+        }
+    }
+
+    internal sealed class MainForm : Form
+    {
+        private readonly TabControl tabs = new TabControl { Dock = DockStyle.Fill };
+        private readonly TextBox disks = CreateReportBox();
+        private readonly TextBox events = CreateReportBox();
+        private readonly Button scan = new Button { Text = "重新檢查", AutoSize = true };
+        private readonly Button copy = new Button { Text = "複製報告", AutoSize = true };
+        private readonly Label status = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
+        private DateTime checkedAt;
+
+        internal MainForm()
+        {
+            Text = "硬碟健康檢查";
+            ClientSize = new Size(900, 620);
+            MinimumSize = new Size(640, 440);
+            StartPosition = FormStartPosition.CenterScreen;
+            Font = new Font("Microsoft JhengHei UI", 10);
+            BackColor = Color.FromArgb(245, 247, 250);
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Padding = new Padding(20) };
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+            layout.Controls.Add(new Label
+            {
+                Text = Text, AutoSize = true,
+                Font = new Font(Font.FontFamily, 20, FontStyle.Bold)
+            }, 0, 0);
+            layout.Controls.Add(new Label
+            {
+                Text = "唯讀查詢 Windows 磁碟狀態、可靠性計數器及最近 7 天的儲存事件。",
+                AutoSize = true, Margin = new Padding(3, 6, 3, 10), ForeColor = Color.FromArgb(75, 85, 99)
+            }, 0, 1);
+
+            var toolbar = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 6) };
+            scan.Click += async delegate { await ScanAsync(); };
+            copy.Click += delegate { CopyReport(); };
+            toolbar.Controls.Add(scan);
+            toolbar.Controls.Add(copy);
+            using (WindowsIdentity identity = WindowsIdentity.GetCurrent())
+            {
+                if (!new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator))
+                {
+                    var elevate = new Button { Text = "以系統管理員身分開啟", AutoSize = true };
+                    elevate.Click += delegate { OpenElevated(); };
+                    toolbar.Controls.Add(elevate);
+                }
+            }
+            layout.Controls.Add(toolbar, 0, 2);
+
+            AddTab("磁碟狀態", disks);
+            AddTab("儲存事件", events);
+            layout.Controls.Add(tabs, 0, 3);
+            layout.Controls.Add(status, 0, 4);
+            Controls.Add(layout);
+            Shown += async delegate { await ScanAsync(); };
+        }
+
+        private static TextBox CreateReportBox()
+        {
+            return new TextBox
+            {
+                Dock = DockStyle.Fill,
+                Multiline = true,
+                ReadOnly = true,
+                ScrollBars = ScrollBars.Vertical,
+                BackColor = SystemColors.Window
+            };
+        }
+
+        private void AddTab(string title, TextBox report)
+        {
+            report.AccessibleName = title;
+            var tab = new TabPage(title) { Padding = new Padding(8) };
+            tab.Controls.Add(report);
+            tabs.TabPages.Add(tab);
+        }
+
+        private async Task ScanAsync()
+        {
+            scan.Enabled = false;
+            copy.Enabled = false;
+            status.Text = "正在查詢 Windows…";
+            disks.Text = events.Text = "正在讀取…";
+            await Task.WhenAll(UpdateReportAsync(disks, StorageQuery.Disks),
+                               UpdateReportAsync(events, StorageQuery.Events));
+            if (IsDisposed) return;
+            checkedAt = DateTime.Now;
+            status.Text = "查詢結束於 " + checkedAt.ToString("yyyy-MM-dd HH:mm:ss");
+            copy.Enabled = true;
+            scan.Enabled = true;
+        }
+
+        private async Task UpdateReportAsync(TextBox report, string section)
+        {
+            string text;
+            try { text = await StorageQuery.ReadAsync(section); }
+            catch (Win32Exception ex) { text = "無法執行 Windows 查詢：" + ex.Message; }
+            catch (IOException ex) { text = "無法讀取查詢結果：" + ex.Message; }
+            if (IsDisposed) return;
+            report.Text = text;
+            report.Select(0, 0);
+        }
+
+        private void CopyReport()
+        {
+            try
+            {
+                Clipboard.SetText(Text + "  " + checkedAt.ToString("yyyy-MM-dd HH:mm:ss") +
+                    "\r\n\r\n磁碟狀態\r\n" + disks.Text + "\r\n\r\n儲存事件\r\n" + events.Text);
+                status.Text = "已複製磁碟狀態和儲存事件。";
+            }
+            catch (ExternalException ex) { status.Text = "無法使用剪貼簿：" + ex.Message; }
+        }
+
+        private void OpenElevated()
+        {
+            try
+            {
+                var start = new ProcessStartInfo(Application.ExecutablePath) { Verb = "runas", UseShellExecute = true };
+                using (Process.Start(start)) { }
+            }
+            catch (Win32Exception ex)
+            {
+                status.Text = ex.NativeErrorCode == 1223 ? "已取消系統管理員權限要求。" : "無法開啟程式：" + ex.Message;
+            }
+        }
+    }
+}

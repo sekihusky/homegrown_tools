@@ -11,6 +11,7 @@
 | 網站圖片減肥 | 選取資料夾批次壓縮 JPG、PNG、WebP，保留尺寸並自動備份 | [`ImageCompressor.exe`](release/ImageCompressor/ImageCompressor.exe) | [使用說明](docs/image-compressor/README.md) | [Magick.NET-Q8-x64.dll, Magick.NET.Core.dll, Magick.Native-Q8-x64.dll](build-image-compressor.ps1) |
 | API 測試工具 | 編輯 HTTP 請求、驗證與 Body，查看回應並儲存收藏 | [`ApiTester.exe`](release/ApiTester.exe) | [使用說明](docs/api-tester/README.md) | — |
 | C 槽清理助手 | 預覽舊暫存檔與當機報告，勾選後移到資源回收筒 | [`DiskCleanupHelper.exe`](release/DiskCleanupHelper.exe) | [使用說明](docs/disk-cleanup-helper/README.md) | — |
+| 硬碟健康檢查 | 查看開機磁碟、SSD／HDD 可靠性資料及最近 7 天的儲存事件 | [`DiskHealthChecker.exe`](release/DiskHealthChecker.exe) | [使用說明](docs/disk-health-checker/README.md) | — |
 | SSL 憑證到期檢測 | 選取本機憑證，查看到期日、剩餘天數與憑證鏈 | [`SslCertificateChecker.exe`](release/SslCertificateChecker.exe) | [使用說明](docs/ssl-certificate-checker/README.md) | — |
 | HTTP 協定檢測 | 輸入網址實測 HTTP/1.1、HTTP/2、HTTP/3，顯示狀態碼與耗時 | [`HttpProtocolChecker.exe`](release/HttpProtocolChecker/HttpProtocolChecker.exe) | [使用說明](docs/http-protocol-checker/README.md) | [curl.exe, libcurl-x64.dll](build-http-protocol-checker.ps1) |
 | 網路修復小幫手 | 清除 DNS 快取、更新 DHCP IP、網路設定及 DNS／Ping 測試 | [`NetworkHelper.exe`](release/NetworkHelper.exe) | [使用說明](docs/network-helper/README.md) | — |
