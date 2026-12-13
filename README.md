@@ -6,30 +6,35 @@
 
 ## 工具列表
 
-| 工具 | 用途 | 執行檔 | 文件 | 依賴／安裝 |
-| --- | --- | --- | --- | --- |
-| 網站圖片減肥 | 選取資料夾批次壓縮 JPG、PNG、WebP，保留尺寸並自動備份 | [`ImageCompressor.exe`](release/ImageCompressor/ImageCompressor.exe) | [使用說明](docs/image-compressor/README.md) | [Magick.NET-Q8-x64.dll, Magick.NET.Core.dll, Magick.Native-Q8-x64.dll](build-image-compressor.ps1) |
-| API 測試工具 | 編輯 HTTP 請求、驗證與 Body，查看回應並儲存收藏 | [`ApiTester.exe`](release/ApiTester.exe) | [使用說明](docs/api-tester/README.md) | — |
-| C 槽清理助手 | 預覽舊暫存檔與當機報告，勾選後移到資源回收筒 | [`DiskCleanupHelper.exe`](release/DiskCleanupHelper.exe) | [使用說明](docs/disk-cleanup-helper/README.md) | — |
-| 硬碟健康檢查 | 查看開機磁碟、SSD／HDD 可靠性資料及最近 7 天的儲存事件 | [`DiskHealthChecker.exe`](release/DiskHealthChecker.exe) | [使用說明](docs/disk-health-checker/README.md) | — |
-| SSL 憑證到期檢測 | 選取本機憑證，查看到期日、剩餘天數與憑證鏈 | [`SslCertificateChecker.exe`](release/SslCertificateChecker.exe) | [使用說明](docs/ssl-certificate-checker/README.md) | — |
-| HTTP 協定檢測 | 輸入網址實測 HTTP/1.1、HTTP/2、HTTP/3，顯示狀態碼與耗時 | [`HttpProtocolChecker.exe`](release/HttpProtocolChecker/HttpProtocolChecker.exe) | [使用說明](docs/http-protocol-checker/README.md) | [curl.exe, libcurl-x64.dll](build-http-protocol-checker.ps1) |
-| 網路修復小幫手 | 清除 DNS 快取、更新 DHCP IP、網路設定及 DNS／Ping 測試 | [`NetworkHelper.exe`](release/NetworkHelper.exe) | [使用說明](docs/network-helper/README.md) | — |
-| Port 連線測試工具 | 不依賴 Telnet，測試 TCP Port、SSL/TLS 握手與憑證狀態 | [`PortChecker.exe`](release/PortChecker.exe) | [使用說明](docs/port-checker/README.md) | — |
-| 網域 IP / DNS 查詢工具 | 查詢網域註冊日期、DNS，以及 IP 的 ISP／ASN／推估地區 | [`DomainDnsTool.exe`](release/DomainDnsTool.exe) | [使用說明](docs/domain-dns-tool/README.md) | — |
-| DNS 更新檢查工具 | 比較主要公共 DNS 的 A／AAAA 回應，查看 IP 是否一致 | [`DnsPropagationChecker.exe`](release/DnsPropagationChecker.exe) | [使用說明](docs/dns-propagation-checker/README.md) | — |
-| Hosts 檔案編輯器 | 搜尋、編輯、停用及備份 Windows hosts 規則 | [`HostsFileEditor.exe`](release/HostsFileEditor.exe) | [使用說明](docs/hosts-file-editor/README.md) | — |
-| 區域網路裝置掃描器 | 搜尋同一 C Class 網段內使用中的 IP、名稱、類型與 MAC | [`LanDeviceScanner.exe`](release/LanDeviceScanner.exe) | [使用說明](docs/lan-device-scanner/README.md) | — |
-| SSH 站台管理器 | 管理 SSH 站台，以密碼或私鑰連線並支援多台終端並排檢視 | [`SshManager.exe`](release/SshManager.exe) | [使用說明](docs/ssh-manager/README.md) | — |
-| 資料夾命令提示字元 | 選擇資料夾後，以一般或系統管理員權限開啟命令提示字元 | [`FolderCommandLauncher.exe`](release/FolderCommandLauncher.exe) | [使用說明](docs/folder-command-launcher/README.md) | — |
-| 全球網址回應測試 | 從主要城市測量網址回應時間，顯示 HTTP、連線失敗及逾時 | [`GlobalUrlChecker.exe`](release/GlobalUrlChecker.exe) | [使用說明](docs/global-url-checker/README.md) | — |
-| 影片減肥 | 盡量保留視覺畫質，壓縮 MP4 並可先試壓 | [`VideoCompressor.exe`](release/VideoCompressor/VideoCompressor.exe) | [使用說明](docs/video-compressor/README.md) | [ffmpeg.exe, ffprobe.exe](build-video-compressor.ps1) |
-| 影片減肥 · 資料夾版 | 批次壓縮資料夾內的影片並保留原始檔 | [`FolderVideoCompressor.exe`](release/FolderVideoCompressor/FolderVideoCompressor.exe) | [使用說明](docs/folder-video-compressor/README.md) | [ffmpeg.exe, ffprobe.exe](build-folder-video-compressor.ps1) |
-| 影片剪輯 | 保留 MP4 指定的起訖時間片段 | [`VideoTrimmer.exe`](release/VideoTrimmer/VideoTrimmer.exe) | [使用說明](docs/video-trimmer/README.md) | [ffmpeg.exe](build-video-trimmer.ps1) |
-| 開發工具箱 | 編碼／解碼、雜湊、JSON 與 URL 格式化 | [`DevToolbox.exe`](release/DevToolbox.exe) | [使用說明](docs/dev-toolbox/README.md) | — |
-| IIS 檢查工具 | 檢查本機 IIS 的設定、可能相關的軟體與活動線索 | [`Check-IIS.exe`](release/Check-IIS.exe) | [使用說明](docs/check-iis/README.md) | — |
-| 個人待辦 Todo | 在本機新增、整理及追蹤待辦事項 | [`PersonalTodo.exe`](release/PersonalTodo.exe) | [使用說明](docs/personal-todo/README.md) | — |
-| 工具總覽 | 瀏覽工具、了解用途並開啟對應程式 | [`ToolLauncher.exe`](release/ToolLauncher.exe) | [使用說明](docs/tool-launcher/README.md) | — |
+| 工具 | 用途 | 執行檔 | 文件 | 依賴／安裝 | 分類 |
+| --- | --- | --- | --- | --- | --- |
+| 網站圖片減肥 | 選取資料夾批次壓縮 JPG、PNG、WebP，保留尺寸並自動備份 | [`ImageCompressor.exe`](release/ImageCompressor/ImageCompressor.exe) | [使用說明](docs/image-compressor/README.md) | [Magick.NET-Q8-x64.dll, Magick.NET.Core.dll, Magick.Native-Q8-x64.dll](build-image-compressor.ps1) | 多媒體工具 |
+| API 測試工具 | 編輯 HTTP 請求、驗證與 Body，查看回應並儲存收藏 | [`ApiTester.exe`](release/ApiTester.exe) | [使用說明](docs/api-tester/README.md) | — | 開發工具 |
+| C 槽清理助手 | 預覽舊暫存檔與當機報告，勾選後移到資源回收筒 | [`DiskCleanupHelper.exe`](release/DiskCleanupHelper.exe) | [使用說明](docs/disk-cleanup-helper/README.md) | — | 系統維護 |
+| 硬碟健康檢查 | 查看開機磁碟、SSD／HDD 可靠性資料及最近 7 天的儲存事件 | [`DiskHealthChecker.exe`](release/DiskHealthChecker.exe) | [使用說明](docs/disk-health-checker/README.md) | — | 系統維護 |
+| 硬體規格偵測 | 列出 CPU、記憶體、顯示卡、主機板、BIOS 與實體磁碟規格 | [`HardwareSpecs.exe`](release/HardwareSpecs.exe) | [使用說明](docs/hardware-specs/README.md) | — | 系統維護 |
+| SSL 憑證到期檢測 | 選取本機憑證，查看到期日、剩餘天數與憑證鏈 | [`SslCertificateChecker.exe`](release/SslCertificateChecker.exe) | [使用說明](docs/ssl-certificate-checker/README.md) | — | 網站與網域 |
+| HTTP 協定檢測 | 輸入網址實測 HTTP/1.1、HTTP/2、HTTP/3，顯示狀態碼與耗時 | [`HttpProtocolChecker.exe`](release/HttpProtocolChecker/HttpProtocolChecker.exe) | [使用說明](docs/http-protocol-checker/README.md) | [curl.exe, libcurl-x64.dll](build-http-protocol-checker.ps1) | 網站與網域 |
+| 網路修復小幫手 | 清除 DNS 快取、更新 DHCP IP、網路設定及 DNS／Ping 測試 | [`NetworkHelper.exe`](release/NetworkHelper.exe) | [使用說明](docs/network-helper/README.md) | — | 網路管理 |
+| Port 連線測試工具 | 不依賴 Telnet，測試 TCP Port、SSL/TLS 握手與憑證狀態 | [`PortChecker.exe`](release/PortChecker.exe) | [使用說明](docs/port-checker/README.md) | — | 網路管理 |
+| 網域 IP / DNS 查詢工具 | 查詢網域註冊日期、DNS，以及 IP 的 ISP／ASN／推估地區 | [`DomainDnsTool.exe`](release/DomainDnsTool.exe) | [使用說明](docs/domain-dns-tool/README.md) | — | 網站與網域 |
+| DNS 更新檢查工具 | 比較主要公共 DNS 的 A／AAAA 回應，查看 IP 是否一致 | [`DnsPropagationChecker.exe`](release/DnsPropagationChecker.exe) | [使用說明](docs/dns-propagation-checker/README.md) | — | 網站與網域 |
+| Hosts 檔案編輯器 | 搜尋、編輯、停用及備份 Windows hosts 規則 | [`HostsFileEditor.exe`](release/HostsFileEditor.exe) | [使用說明](docs/hosts-file-editor/README.md) | — | 網路管理 |
+| 區域網路裝置掃描器 | 搜尋同一 C Class 網段內使用中的 IP、名稱、類型與 MAC | [`LanDeviceScanner.exe`](release/LanDeviceScanner.exe) | [使用說明](docs/lan-device-scanner/README.md) | — | 網路管理 |
+| SSH 站台管理器 | 管理 SSH 站台，以密碼或私鑰連線並支援多台終端並排檢視 | [`SshManager.exe`](release/SshManager.exe) | [使用說明](docs/ssh-manager/README.md) | — | 系統維護 |
+| 資料夾命令提示字元 | 選擇資料夾後，以一般或系統管理員權限開啟命令提示字元 | [`FolderCommandLauncher.exe`](release/FolderCommandLauncher.exe) | [使用說明](docs/folder-command-launcher/README.md) | — | 開發工具 |
+| 全球網址回應測試 | 從主要城市測量網址回應時間，顯示 HTTP、連線失敗及逾時 | [`GlobalUrlChecker.exe`](release/GlobalUrlChecker.exe) | [使用說明](docs/global-url-checker/README.md) | — | 網站與網域 |
+| 影片減肥 | 盡量保留視覺畫質，壓縮 MP4 並可先試壓 | [`VideoCompressor.exe`](release/VideoCompressor/VideoCompressor.exe) | [使用說明](docs/video-compressor/README.md) | [ffmpeg.exe, ffprobe.exe](build-video-compressor.ps1) | 多媒體工具 |
+| 影片減肥 · 資料夾版 | 批次壓縮資料夾內的影片並保留原始檔 | [`FolderVideoCompressor.exe`](release/FolderVideoCompressor/FolderVideoCompressor.exe) | [使用說明](docs/folder-video-compressor/README.md) | [ffmpeg.exe, ffprobe.exe](build-folder-video-compressor.ps1) | 多媒體工具 |
+| 影片剪輯 | 保留 MP4 指定的起訖時間片段 | [`VideoTrimmer.exe`](release/VideoTrimmer/VideoTrimmer.exe) | [使用說明](docs/video-trimmer/README.md) | [ffmpeg.exe](build-video-trimmer.ps1) | 多媒體工具 |
+| 開發工具箱 | 編碼／解碼、雜湊、JSON 與 URL 格式化 | [`DevToolbox.exe`](release/DevToolbox.exe) | [使用說明](docs/dev-toolbox/README.md) | — | 開發工具 |
+| IIS 檢查工具 | 檢查本機 IIS 的設定、可能相關的軟體與活動線索 | [`Check-IIS.exe`](release/Check-IIS.exe) | [使用說明](docs/check-iis/README.md) | — | 系統維護 |
+| 個人待辦 Todo | 在本機新增、整理及追蹤待辦事項 | [`PersonalTodo.exe`](release/PersonalTodo.exe) | [使用說明](docs/personal-todo/README.md) | — | 個人應用 |
+| 密碼產生器 | 設定長度與字元種類，產生隨機密碼 | [`PasswordGenerator.exe`](release/PasswordGenerator.exe) | [使用說明](docs/password-generator/README.md) | — | 個人應用 |
+| 檔案批次改名 | 預覽文字取代、前後綴與流水號，檢查檔名衝突 | [`BatchRenamer.exe`](release/BatchRenamer.exe) | [使用說明](docs/batch-renamer/README.md) | — | 個人應用 |
+| 單位換算 | 換算長度、重量、溫度、面積、容量、速度與資料大小 | [`UnitConverter.exe`](release/UnitConverter.exe) | [使用說明](docs/unit-converter/README.md) | — | 個人應用 |
+| 貨幣換算 | 查詢每日參考匯率，換算新台幣、美元、日圓等貨幣 | [`CurrencyConverter.exe`](release/CurrencyConverter.exe) | [使用說明](docs/currency-converter/README.md) | — | 個人應用 |
+| 工具總覽 | 瀏覽工具、了解用途並開啟對應程式 | [`ToolLauncher.exe`](release/ToolLauncher.exe) | [使用說明](docs/tool-launcher/README.md) | — | — |
 
 ## 使用需求
 
@@ -76,6 +81,6 @@ powershell -ExecutionPolicy Bypass -File .\build-video-compressor.ps1
 1. 使用小寫英文與連字號建立 `docs/<工具代號>/README.md`，例如 `docs/port-checker/README.md`。
 2. README 至少包含「功能」、「使用方式」、「系統需求」及「重新建置」。
 3. 成品依「發行目錄規則」放在 `release/` 或其工具專屬資料夾，檔名應能直接辨識工具。
-4. 在本頁的「工具列表」新增一列，連結執行檔與個別文件。工具總覽會在下次開啟時讀取這張表。
+4. 在本頁的「工具列表」新增一列，連結執行檔與個別文件，並在「分類」填入「開發工具」、「網站與網域」、「網路管理」、「系統維護」、「多媒體工具」或「個人應用」。工具總覽會在下次開啟時讀取這張表。
 5. 原始碼及建置腳本使用一致的工具名稱，避免新增後難以配對。
 

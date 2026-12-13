@@ -14,6 +14,7 @@ internal sealed class ToolLauncher : Form
     private sealed class Tool
     {
         public string Name;
+        public string Category;
         public string Description;
         public string Executable;
         public string Documentation;
@@ -32,7 +33,7 @@ internal sealed class ToolLauncher : Form
     }
 
     private static readonly Regex CatalogRow = new Regex(
-        @"^\|\s*(?<name>[^|]+?)\s*\|\s*(?<description>[^|]+?)\s*\|\s*\[[^\]]+\]\((?:release/(?<exe>[^)]+\.exe)|(?<cmd>Start-[a-z0-9-]+\.cmd))\)\s*\|\s*\[[^\]]+\]\((?<docs>docs/[^)]+\.md)\)\s*\|(?:\s*(?:—|\[(?<deps>[^|\]]+)\]\((?<script>build-[a-z0-9-]+\.ps1)\))\s*\|)?$",
+        @"^\|\s*(?<name>[^|]+?)\s*\|\s*(?<description>[^|]+?)\s*\|\s*\[[^\]]+\]\((?:release/(?<exe>[^)]+\.exe)|(?<cmd>Start-[a-z0-9-]+\.cmd))\)\s*\|\s*\[[^\]]+\]\((?<docs>docs/[^)]+\.md)\)\s*\|(?:\s*(?:—|\[(?<deps>[^|\]]+)\]\((?<script>build-[a-z0-9-]+\.ps1)\))\s*\|)?(?:\s*(?<category>[^|]*)\|)?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static readonly Color Background = Color.FromArgb(19, 26, 39);
@@ -43,10 +44,16 @@ internal sealed class ToolLauncher : Form
     private static readonly Color Attention = Color.FromArgb(255, 211, 139);
     private static readonly Color DisabledButton = Color.FromArgb(120, 138, 161);
     private readonly FlowLayoutPanel grid = new FlowLayoutPanel();
+    private readonly TableLayoutPanel menu = new TableLayoutPanel { Dock = DockStyle.Fill, Margin = Padding.Empty };
+    private readonly TextBox search = new TextBox { AccessibleName = "搜尋全部工具", Width = 200, BorderStyle = BorderStyle.None, BackColor = Surface, ForeColor = TextColor };
+    private readonly Label empty = new Label { Dock = DockStyle.Fill, Text = "找不到符合的工具，請換個關鍵字。", TextAlign = ContentAlignment.MiddleCenter, ForeColor = Muted, Visible = false };
+    private readonly Label heading = new Label();
+    private readonly Button back = new Button();
+    private Button selectedCategory;
     private readonly List<ToolCard> cards = new List<ToolCard>();
-    private readonly string release = AppDomain.CurrentDomain.BaseDirectory;
+    private static readonly string currentExecutable = Assembly.GetExecutingAssembly().Location;
+    private readonly string release = Path.GetDirectoryName(currentExecutable);
     private readonly string root;
-    private readonly string currentExecutable = Application.ExecutablePath;
     private Tool installing;
 
     [STAThread]
@@ -73,21 +80,51 @@ internal sealed class ToolLauncher : Form
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22, 20, 14, 12), ColumnCount = 1, RowCount = 2 };
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var heading = new Label
+        var header = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, Margin = new Padding(0, 0, 0, 16) };
+        back.Text = "←  返回主選單";
+        back.Padding = new Padding(7, 2, 7, 2);
+        back.BackColor = Surface;
+        back.FlatAppearance.BorderSize = 0;
+        back.AutoSize = true;
+        back.FlatStyle = FlatStyle.Flat;
+        back.ForeColor = Accent;
+        back.Margin = new Padding(0, 3, 16, 0);
+        back.Visible = false;
+        back.Click += delegate { ReturnHome(); };
+        heading.Text = Text;
+        heading.Font = new Font(Font.FontFamily, 20, FontStyle.Bold);
+        heading.AutoSize = true;
+        header.Controls.Add(back);
+        header.Controls.Add(heading);
+        var finder = new FlowLayoutPanel
         {
-            Text = "工具總覽",
-            Font = new Font(Font.FontFamily, 20, FontStyle.Bold),
-            AutoSize = true,
-            Margin = new Padding(0, 0, 0, 16)
+            AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Surface,
+            Margin = new Padding(6, 4, 0, 0), Padding = new Padding(8, 5, 8, 5), WrapContents = false
         };
-        layout.Controls.Add(heading, 0, 0);
+        finder.Controls.Add(new Label { Text = "搜尋全部", AutoSize = true, ForeColor = Accent, Margin = new Padding(0, 3, 9, 0) });
+        finder.Controls.Add(search);
+        header.Controls.Add(finder);
+        search.TextChanged += delegate
+        {
+            string term = search.Text.Trim();
+            if (term.Length == 0)
+                ShowMenu();
+            else
+                ShowCards("搜尋結果", tool => Matches(tool, term));
+        };
+        layout.Controls.Add(header, 0, 0);
 
         grid.Dock = DockStyle.Fill;
         grid.Margin = Padding.Empty;
         grid.AutoScroll = true;
         grid.AccessibleName = "工具卡片";
         grid.SizeChanged += delegate { ResizeCards(); };
-        layout.Controls.Add(grid, 0, 1);
+        var body = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
+        grid.Visible = false;
+        body.Controls.Add(grid);
+        body.Controls.Add(menu);
+        body.Controls.Add(empty);
+        layout.Controls.Add(body, 0, 1);
         Controls.Add(layout);
         Activated += delegate { RefreshCards(); };
 
@@ -110,7 +147,143 @@ internal sealed class ToolLauncher : Form
         }
         ResizeCards();
         grid.ResumeLayout();
+        AddCategory("開發工具", "\uE943", "API 測試、命令提示字元與工具箱", Accent);
+        AddCategory("網站與網域", "\uE774", "HTTP、SSL、DNS 與全球網址測試", Color.FromArgb(140, 195, 255));
+        AddCategory("網路管理", "\uE701", "網路修復、Port、區網掃描與 Hosts", Color.FromArgb(208, 178, 255));
+        AddCategory("系統維護", "\uE90F", "硬體檢查、磁碟清理、SSH 與 IIS", Attention);
+        AddCategory("多媒體工具", "\uE714", "圖片壓縮、影片壓縮與剪輯", Color.FromArgb(255, 161, 188));
+        AddCategory("個人應用", "\uE8FD", "待辦、密碼、批次改名與單位、貨幣換算", Color.FromArgb(170, 226, 145));
+        menu.SizeChanged += delegate { ArrangeMenu(); };
+        ArrangeMenu();
         RefreshCards();
+    }
+
+    private void ArrangeMenu()
+    {
+        int columns = menu.Width < 44 * Font.Height ? 2 : 3;
+        if (menu.ColumnCount == columns) return;
+        menu.SuspendLayout();
+        menu.ColumnCount = columns;
+        menu.RowCount = menu.Controls.Count / columns;
+        menu.ColumnStyles.Clear();
+        menu.RowStyles.Clear();
+        for (int i = 0; i < columns; i++)
+            menu.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 1));
+        for (int i = 0; i < menu.RowCount; i++)
+            menu.RowStyles.Add(new RowStyle(SizeType.Percent, 1));
+        menu.ResumeLayout();
+    }
+
+    private void AddCategory(string name, string glyph, string summary, Color color)
+    {
+        int count = cards.FindAll(card => card.Tool.Category == name).Count;
+        var button = new Button
+        {
+            AccessibleName = name, AccessibleDescription = count + " 個工具　" + summary, Dock = DockStyle.Fill,
+            FlatStyle = FlatStyle.Flat, BackColor = Surface, Cursor = Cursors.Hand,
+            Margin = new Padding(0, 0, 8, 12), TabIndex = menu.Controls.Count
+        };
+        button.FlatAppearance.BorderSize = 0;
+        button.FlatAppearance.MouseOverBackColor = Color.FromArgb(42, 57, 79);
+        button.Paint += delegate(object sender, PaintEventArgs e)
+        {
+            int unit = button.Font.Height;
+            bool compact = button.Height < 10 * unit || button.Width < 14 * unit;
+            int middle = button.Height / 2;
+            int width = button.Width;
+            var flags = TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis;
+            using (var titleFont = new Font(Font.FontFamily, compact ? 12 : 16, FontStyle.Bold))
+            using (var subtitleFont = new Font(Font.FontFamily, 10))
+            {
+                int titleY = compact ? middle - 2 * unit : middle;
+                TextRenderer.DrawText(e.Graphics, name, titleFont, new Rectangle(0, titleY, width, 2 * unit), TextColor, flags);
+                if (!compact)
+                {
+                    int diameter = 4 * unit;
+                    var disc = new Rectangle((width - diameter) / 2, middle - 5 * unit, diameter, diameter);
+                    e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                    using (var tint = new SolidBrush(Color.FromArgb(28, color)))
+                    using (var iconFont = new Font("Segoe MDL2 Assets", 23))
+                    {
+                        e.Graphics.FillEllipse(tint, disc);
+                        TextRenderer.DrawText(e.Graphics, glyph, iconFont, disc, color, flags | TextFormatFlags.NoPadding);
+                    }
+                    TextRenderer.DrawText(e.Graphics, summary, subtitleFont,
+                        new Rectangle(8, middle + 2 * unit, width - 16, 2 * unit), Muted, flags);
+                }
+                int countY = compact ? middle : unit;
+                int countX = compact ? 0 : width - 7 * unit;
+                TextRenderer.DrawText(e.Graphics, count + " 個工具", Font,
+                    new Rectangle(countX, countY, width - countX, 2 * unit), color, flags);
+            }
+        };
+        button.Click += delegate
+        {
+            selectedCategory = button;
+            ShowCards(name, tool => tool.Category == name);
+            back.Focus();
+        };
+        menu.Controls.Add(button);
+    }
+
+    private static bool Matches(Tool tool, string term)
+    {
+        return tool.Name.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 ||
+            tool.Description.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 ||
+            tool.Category.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 ||
+            Path.GetFileName(tool.Executable).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
+    private void ShowCards(string title, Predicate<Tool> matches)
+    {
+        menu.Hide();
+        heading.Text = title;
+        back.Show();
+        bool any = false;
+        grid.SuspendLayout();
+        foreach (ToolCard card in cards)
+        {
+            bool match = matches(card.Tool);
+            card.Visible = match;
+            any |= match;
+        }
+        grid.ResumeLayout();
+        grid.Visible = any;
+        empty.Visible = !any;
+        grid.AutoScrollPosition = Point.Empty;
+    }
+
+    private void ReturnHome()
+    {
+        if (search.TextLength > 0)
+            search.Clear();
+        else
+            ShowMenu();
+    }
+
+    private void ShowMenu()
+    {
+        grid.Hide();
+        empty.Hide();
+        back.Hide();
+        heading.Text = Text;
+        menu.Show();
+        if (!search.Focused && selectedCategory != null) selectedCategory.Focus();
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == (Keys.Control | Keys.F))
+        {
+            search.Focus();
+            search.SelectAll();
+            return true;
+        }
+        if (keyData != Keys.Escape || menu.Visible)
+            return base.ProcessCmdKey(ref msg, keyData);
+        ReturnHome();
+        return true;
     }
 
     private sealed class ToolCard : Panel
@@ -291,8 +464,19 @@ internal sealed class ToolLauncher : Form
                 if (path != null)
                     dependencies.Add(path);
             }
+            string category = row.Groups["category"].Value.Trim();
+            switch (category)
+            {
+                case "開發工具": case "網站與網域": case "網路管理":
+                case "系統維護": case "多媒體工具": case "個人應用":
+                    break;
+                case "開發者用": category = "開發工具"; break;
+                case "MIS維護用": category = "系統維護"; break;
+                default: category = "個人應用"; break;
+            }
             catalog.Add(new Tool
             {
+                Category = category,
                 Name = row.Groups["name"].Value,
                 Description = row.Groups["description"].Value,
                 Executable = executable,
