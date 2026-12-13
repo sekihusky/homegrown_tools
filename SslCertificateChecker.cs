@@ -167,7 +167,7 @@ namespace SslCertificateChecker
                 item.SubItems[3].Text = days < 0 ? L10n.T("已過期 ") + Math.Abs(days).ToString("0.0") + L10n.T(" 天") : days < 1 ? L10n.T("不足 1 天") : Math.Floor(days) + L10n.T(" 天");
                 item.ForeColor = status == L10n.T("有效") ? Color.DarkGreen : status == L10n.T("30 天內到期") ? Color.FromArgb(160, 90, 0) : Color.Firebrick;
             }
-            if (certificates.Count > 0) summary.Text = L10n.T("已讀取 ") + certificates.Count + L10n.T(" 張憑證；請選取一列查看詳細資訊。日期有效不代表憑證受信任。");
+            if (certificates.Count > 0) summary.Text = String.Format(L10n.T("已讀取 {0} 張憑證；請選取一列查看詳細資訊。日期有效不代表憑證受信任。"), certificates.Count);
         }
 
         void ShowDetails()

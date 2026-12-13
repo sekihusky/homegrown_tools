@@ -152,12 +152,13 @@ internal static class GlobalUrlChecker
             export.Text = L10n.T("匯出 CSV"); export.AutoSize = true; export.Enabled = false; settings.Controls.Add(export); layout.Controls.Add(settings, 0, 1);
             layout.Controls.Add(new Label { Dock = DockStyle.Fill, ForeColor = Color.DimGray, Text = L10n.T("由 Globalping 遠端節點測量；網址（含路徑與查詢字串）及結果會送交第三方服務，請勿輸入敏感資料。\r\n單次 HTTP 測量，非完整網頁載入時間。無節點與服務錯誤會另外標示；重新導向請查看詳細結果。") }, 0, 2);
             var middle = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2 };
-            middle.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170)); middle.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            middle.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 210)); middle.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             var cityPanel = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2 };
-            cityPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 35)); cityPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            var select = new FlowLayoutPanel { Dock = DockStyle.Fill }; var all = new Button { Text = L10n.T("全選"), Width = 70 }; var none = new Button { Text = L10n.T("清除"), Width = 70 };
+            cityPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            cityPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 44)); cityPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            var select = new FlowLayoutPanel { Dock = DockStyle.Fill }; var all = new Button { Text = L10n.T("全選"), Size = new Size(85, 32) }; var none = new Button { Text = L10n.T("清除"), Size = new Size(85, 32) };
             select.Controls.Add(all); select.Controls.Add(none); cityPanel.Controls.Add(select, 0, 0);
-            cities.Dock = DockStyle.Fill; cities.CheckOnClick = true; foreach (City city in Cities) cities.Items.Add(city.Name + " " + city.Country, true); cityPanel.Controls.Add(cities, 0, 1);
+            cities.Dock = DockStyle.Fill; cities.HorizontalScrollbar = true; cities.CheckOnClick = true; foreach (City city in Cities) cities.Items.Add(city.Name + " " + city.Country, true); cityPanel.Controls.Add(cities, 0, 1);
             all.Click += (s, e) => { if (running == null) for (int i = 0; i < cities.Items.Count; i++) cities.SetItemChecked(i, true); };
             none.Click += (s, e) => { if (running == null) for (int i = 0; i < cities.Items.Count; i++) cities.SetItemChecked(i, false); };
             grid.Dock = DockStyle.Fill; grid.ReadOnly = true; grid.AllowUserToAddRows = false; grid.AllowUserToDeleteRows = false;
@@ -222,7 +223,7 @@ internal static class GlobalUrlChecker
         }
         async Task Measure(HttpClient client, Uri uri, City city, DataGridViewRow row, int seconds, string verb, CancellationToken tokenValue)
         {
-            SetStatus(row, L10n.T("測量中"), L10n.T("正在向 ") + city.English + L10n.T(" 節點送出請求。"));
+            SetStatus(row, L10n.T("測量中"), String.Format(L10n.T("正在向 {0} 節點送出請求。"), city.Name));
             using (var deadline = CancellationTokenSource.CreateLinkedTokenSource(tokenValue))
             {
                 deadline.CancelAfter(TimeSpan.FromSeconds(seconds + 40));

@@ -60,7 +60,7 @@ internal sealed class TodoWindow : Form
         AutoScaleMode = AutoScaleMode.Dpi;
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 2 };
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 155));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 184));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         Controls.Add(layout);
 
@@ -234,7 +234,7 @@ internal sealed class TodoWindow : Form
             }
         }
         finally { tasks.EndUpdate(); }
-        status.Text = rows.Count == 0 ? L10n.T("沒有待辦。") : rows.Count + L10n.T(" 筆待辦");
+        status.Text = rows.Count == 0 ? L10n.T("沒有待辦。") : String.Format(L10n.T("{0} 筆待辦"), rows.Count);
         UpdateActions();
     }
 

@@ -30,7 +30,7 @@ namespace FolderCommandLauncher
             Text = L10n.T("資料夾命令提示字元");
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(640, 310);
-            MinimumSize = new Size(550, 310);
+            MinimumSize = SizeFromClientSize(new Size(550, 310));
             MaximizeBox = false;
             Font = new Font("Microsoft JhengHei UI", 10F);
             Icon = SystemIcons.Application;

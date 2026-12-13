@@ -228,7 +228,7 @@ public sealed class ImageCompressor : Form
         {
             var files = await Task.Run(() => ImageCompressionEngine.Scan(root, token, s => ((IProgress<string>)scanUi).Report(s)));
             progress.Style = ProgressBarStyle.Blocks; progress.Value = 0; progress.Maximum = Math.Max(1, files.Count);
-            if (files.Count == 0) { status.Text = L10n.T("沒有找到支援的圖片。掃描略過 ") + warnings + L10n.T(" 處。"); return; }
+            if (files.Count == 0) { status.Text = String.Format(L10n.T("沒有找到支援的圖片。掃描略過 {0} 處。"), warnings); return; }
             backupPath = Path.Combine(root, ImageCompressionEngine.BackupName, DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + "_" + Guid.NewGuid().ToString("N").Substring(0, 6));
             await Task.Run(() => {
                 ImageCompressionEngine.PrepareBackup(root, backupPath);
@@ -249,7 +249,7 @@ public sealed class ImageCompressor : Form
                     log.WriteLine(Csv(stopped ? L10n.T("已停止") : L10n.T("已完成")) + ",,," + Csv(L10n.T("節省 ") + (before - after) + L10n.T(" 位元組；失敗 ") + failed));
                 }
             });
-            status.Text = (stopped ? L10n.T("已停止") : L10n.T("完成")) + L10n.T("：壓縮 ") + changed + L10n.T(" 張，節省 ") + SizeText(before - after) + L10n.T("；失敗 ") + failed + L10n.T(" 張；掃描略過 ") + warnings + L10n.T(" 處。");
+            status.Text = String.Format(L10n.T("{0}：壓縮 {1} 張，節省 {2}；失敗 {3} 張；掃描略過 {4} 處。"), stopped ? L10n.T("已停止") : L10n.T("完成"), changed, SizeText(before - after), failed, warnings);
         }
         catch (OperationCanceledException) { status.Text = L10n.T("已停止掃描，未修改圖片。"); }
         catch (Exception ex) { status.Text = L10n.T("處理中斷：") + ex.Message; MessageBox.Show(ex.Message, L10n.T("處理中斷")); }

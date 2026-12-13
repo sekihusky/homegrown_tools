@@ -428,7 +428,7 @@ namespace PortChecker
         {
             string certificate = String.IsNullOrWhiteSpace(result.CertificateSubject) ? L10n.T("未取得憑證資訊") :
                 L10n.T("憑證：") + result.CertificateSubject + L10n.T("，到期：") + result.CertificateExpires.ToString("yyyy-MM-dd") + "，" + CertificateStatus(result);
-            return FormatTarget(host, port) + L10n.T(" 可完成 ") + result.SslProtocol + L10n.T(" 握手（TCP ") + result.ElapsedMilliseconds + " ms）。\r\n" + certificate;
+            return String.Format(L10n.T("{0} 可完成 {1} 握手（TCP {2} ms）。"), FormatTarget(host, port), result.SslProtocol, result.ElapsedMilliseconds) + "\r\n" + certificate;
         }
 
         private static string CertificateStatus(TestResult result)

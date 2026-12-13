@@ -59,8 +59,8 @@ namespace SimpleHostsEditor
 
             var pathLabel = new Label { Text = L10n.T("Hosts 檔案：") + HostsPath, AutoEllipsis = true, Location = new Point(18, 15), Size = new Size(664, 24), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             var searchLabel = new Label { Text = L10n.T("搜尋："), AutoSize = true, Location = new Point(18, 50) };
-            searchBox.Location = new Point(75, 47);
-            searchBox.Size = new Size(607, 27);
+            searchBox.Location = new Point(115, 47);
+            searchBox.Size = new Size(567, 27);
             searchBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             searchBox.TextChanged += delegate { RefreshGrid(); };
 
@@ -193,7 +193,7 @@ namespace SimpleHostsEditor
         {
             var selected = grid.SelectedRows.Cast<DataGridViewRow>().Select(r => r.Tag as HostEntry).Where(x => x != null).ToList();
             if (selected.Count == 0) return;
-            if (MessageBox.Show(this, L10n.T("確定刪除選取的 ") + selected.Count + L10n.T(" 筆規則？"), L10n.T("確認刪除"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (MessageBox.Show(this, String.Format(L10n.T("確定刪除選取的 {0} 筆規則？"), selected.Count), L10n.T("確認刪除"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             foreach (HostEntry entry in selected) entries.Remove(entry);
             dirty = true;
             RefreshGrid();
@@ -310,9 +310,9 @@ namespace SimpleHostsEditor
             ClientSize = new Size(440, 175);
             Font = new Font("Microsoft JhengHei UI", 10F);
             var ipLabel = new Label { Text = L10n.T("IP 位址："), AutoSize = true, Location = new Point(18, 27) };
-            ipBox.Location = new Point(100, 23); ipBox.Size = new Size(315, 27);
+            ipBox.Location = new Point(145, 23); ipBox.Size = new Size(270, 27);
             var domainLabel = new Label { Text = L10n.T("網域名稱："), AutoSize = true, Location = new Point(18, 69) };
-            domainBox.Location = new Point(100, 65); domainBox.Size = new Size(315, 27);
+            domainBox.Location = new Point(145, 65); domainBox.Size = new Size(270, 27);
             var ok = new Button { Text = L10n.T("確定"), DialogResult = DialogResult.None, Location = new Point(235, 116), Size = new Size(85, 33) };
             var cancel = new Button { Text = L10n.T("取消"), DialogResult = DialogResult.Cancel, Location = new Point(330, 116), Size = new Size(85, 33) };
             ok.Click += delegate { ValidateAndClose(); };

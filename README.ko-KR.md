@@ -10,7 +10,7 @@ Windows 표시 언어를 따르며 지원하지 않는 언어는 영어로 표�
 
 ## 개발 도구
 
-- [API 테스트](release/ApiTester.exe) — HTTP 요청, 유효성 검사 및 본문을 편집하고 응답을 보고 즐겨찾기로 저장합니다.
+- [API 테스트](release/ApiTester.exe) — HTTP 요청의 인증과 본문 설정, 응답 확인 및 요청 저장
 - [폴더에서 명령 실행](release/FolderCommandLauncher.exe) — 폴더를 선택한 후 일반 또는 시스템 관리자 권한으로 명령 프롬프트를 엽니다.
 - [개발 도구 상자](release/DevToolbox.exe) — 인코딩/디코딩, 해싱, JSON 및 URL 형식
 
@@ -25,13 +25,13 @@ Windows 표시 언어를 따르며 지원하지 않는 언어는 영어로 표�
 ## 네트워크 관리
 
 - [네트워크 복구](release/NetworkHelper.exe) — DNS 캐시 지우기, DHCP IP 업데이트, 네트워크 설정 및 DNS/Ping 테스트
-- [포트 연결 테스트](release/PortChecker.exe) — Telnet에 의존하지 않고 TCP 포트, SSL/TLS 핸드셰이크 및 자격 증명 상태를 테스트합니다.
+- [포트 연결 테스트](release/PortChecker.exe) — Telnet에 의존하지 않고 TCP 포트, SSL/TLS 핸드셰이크 및 인증서 상태를 테스트합니다.
 - [Hosts 파일 편집기](release/HostsFileEditor.exe) — Windows 호스트 규칙 검색, 편집, 비활성화 및 백업
 - [LAN 장치 검색](release/LanDeviceScanner.exe) — 동일한 C 클래스 네트워크 세그먼트 내에서 사용 중인 IP, 이름, 유형 및 MAC 검색
 
 ## 시스템 유지 관리
 
-- [디스크 정리](release/DiskCleanupHelper.exe) — 오래된 임시 아카이브와 충돌 보고서를 미리 보고 확인한 후 휴지통으로 옮깁니다.
+- [디스크 정리](release/DiskCleanupHelper.exe) — 오래된 임시 파일와 충돌 보고서를 미리 보고 확인한 후 휴지통으로 옮깁니다.
 - [디스크 상태 검사](release/DiskHealthChecker.exe) — 지난 7일 동안의 부팅 디스크, SSD/HDD 신뢰성 데이터 및 스토리지 이벤트 보기
 - [하드웨어 사양](release/HardwareSpecs.exe) — CPU, 메모리, 그래픽 카드, 마더보드, BIOS 및 물리적 디스크 사양 나열
 - [SSH 연결 관리](release/SshManager.exe) — SSH 사이트 관리, 비밀번호 또는 개인 키로 연결 및 나란히 보기를 위한 여러 터미널 지원
@@ -39,7 +39,7 @@ Windows 표시 언어를 따르며 지원하지 않는 언어는 영어로 표�
 
 ## 미디어 도구
 
-- [웹 이미지 압축](release/ImageCompressor/ImageCompressor.exe) — JPG, PNG, WebP를 일괄 압축하고 크기를 유지하고 자동으로 백업할 폴더를 선택하세요.
+- [웹 이미지 압축](release/ImageCompressor/ImageCompressor.exe) — JPG, PNG, WebP를 해상도 변경 없이 일괄 압축하고 원본 자동 백업
 - [동영상 압축](release/VideoCompressor/VideoCompressor.exe) — 화질을 미리 확인하고 MP4 동영상 압축
 - [동영상 일괄 압축](release/FolderVideoCompressor/FolderVideoCompressor.exe) — 폴더의 비디오를 일괄 압축하고 원본 파일을 유지합니다.
 - [동영상 자르기](release/VideoTrimmer/VideoTrimmer.exe) — MP4의 지정된 시작 및 종료 시간 세그먼트를 유지합니다.

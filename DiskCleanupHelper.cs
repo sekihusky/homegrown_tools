@@ -278,7 +278,7 @@ namespace DiskCleanupHelper
             if (busy) return;
             List<Candidate> selected = files.CheckedItems.Cast<ListViewItem>().Select(i => (Candidate)i.Tag).ToList();
             if (selected.Count == 0) return;
-            if (MessageBox.Show(this, L10n.T("將處理勾選的 ") + selected.Count + L10n.T(" 個檔案（") + CleanupEngine.Size(selected.Sum(c => c.Length)) + L10n.T("）。\r\n\r\n請先關閉其他應用程式。檔案將要求 Windows 移到資源回收筒。\r\n若 Windows 提示無法回收、要永久刪除，請選擇取消。\r\n回收不會立即增加 C 槽可用空間；本工具不會清空資源回收筒。\r\n\r\n是否繼續？"), L10n.T("確認回收項目"), MessageBoxButtons.OKCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.OK) return;
+            if (MessageBox.Show(this, String.Format(L10n.T("將處理勾選的 {0} 個檔案（{1}）。"), selected.Count, CleanupEngine.Size(selected.Sum(c => c.Length))) + L10n.T("\r\n\r\n請先關閉其他應用程式。檔案將要求 Windows 移到資源回收筒。\r\n若 Windows 提示無法回收、要永久刪除，請選擇取消。\r\n回收不會立即增加 C 槽可用空間；本工具不會清空資源回收筒。\r\n\r\n是否繼續？"), L10n.T("確認回收項目"), MessageBoxButtons.OKCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.OK) return;
             cancellation = new CancellationTokenSource(); SetBusy(true); status.Text = L10n.T("正在回收；可停止後續項目…");
             IntPtr owner = Handle; var completed = new List<Candidate>(); var log = new List<string>();
             var done = new TaskCompletionSource<bool>();
@@ -301,7 +301,7 @@ namespace DiskCleanupHelper
             finally {
                 foreach (ListViewItem item in files.Items.Cast<ListViewItem>().ToArray()) if (completed.Contains((Candidate)item.Tag)) files.Items.Remove(item);
                 SetBusy(false); cancellation.Dispose(); cancellation = null; UpdateSelection(); RefreshCapacity();
-                details.Text = L10n.T("已處理 ") + completed.Count + L10n.T(" 個；未處理 ") + (selected.Count - completed.Count) + L10n.T(" 個。\r\n確認不需還原後，可自行開啟資源回收筒清空。\r\n") + String.Join("\r\n", log);
+                details.Text = String.Format(L10n.T("已處理 {0} 個；未處理 {1} 個。"), completed.Count, selected.Count - completed.Count) + L10n.T("\r\n確認不需還原後，可自行開啟資源回收筒清空。\r\n") + String.Join("\r\n", log);
             }
         }
     }

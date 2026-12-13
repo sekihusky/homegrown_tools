@@ -291,7 +291,7 @@ namespace SshManager
         private void DeleteProfile(object sender, EventArgs e)
         {
             var profile = SelectedProfile(); if (profile == null) return;
-            if (MessageBox.Show(L10n.T("確定刪除「") + profile.Name + "」？", L10n.T("刪除站台"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            if (MessageBox.Show(String.Format(L10n.T("確定刪除「{0}」？"), profile.Name), L10n.T("刪除站台"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             profiles.Remove(profile); ProfileStore.Save(profiles); RefreshSites();
         }
         private void OpenSelected()
@@ -353,7 +353,7 @@ namespace SshManager
             name.Text = Profile.Name; host.Text = Profile.Host; user.Text = Profile.UserName; port.Value = Profile.Port; key.Text = Profile.KeyPath; password.Checked = Profile.AuthType != "key"; keyAuth.Checked = Profile.AuthType == "key"; try { secret.Text = ProfileStore.Decrypt(Profile.EncryptedSecret); } catch { }
             UpdateAuthUi();
         }
-        private void AddField(string label, Control control, int x, int y) { Controls.Add(new Label { Text = label, AutoSize = true, Location = new Point(x, y) }); control.Location = new Point(x + 145, y - 4); control.Width = 285; Controls.Add(control); }
+        private void AddField(string label, Control control, int x, int y) { Controls.Add(new Label { Text = label, Size = new Size(140, 38), Location = new Point(x, y) }); control.Location = new Point(x + 145, y - 4); control.Width = 285; Controls.Add(control); }
         private void UpdateAuthUi() { key.Enabled = keyAuth.Checked; browseKey.Enabled = keyAuth.Checked; }
         private void Save(object sender, EventArgs e)
         {

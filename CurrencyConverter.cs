@@ -67,7 +67,7 @@ internal sealed class CurrencyConverter : ConversionForm
                     if (IsDisposed) return;
                     if (!response.IsSuccessStatusCode)
                     {
-                        Warn(L10n.T("匯率服務暫時無法使用（HTTP ") + (int)response.StatusCode + "）。");
+                        Warn(String.Format(L10n.T("匯率服務暫時無法使用（HTTP {0}）。"), (int)response.StatusCode));
                         return;
                     }
                     string json = await response.Content.ReadAsStringAsync();
@@ -98,7 +98,7 @@ internal sealed class CurrencyConverter : ConversionForm
         }
         else
         {
-            detail = L10n.T("仍沿用上次取得的") + timestamp.Text + "。";
+            detail = String.Format(L10n.T("仍沿用上次取得的匯率（{0}）。"), timestamp.Text);
         }
         Status.Text = detail;
         MessageBox.Show(this, reason + "\r\n" + detail + L10n.T("\r\n請按「更新匯率」重試。"),

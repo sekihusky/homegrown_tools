@@ -46,7 +46,7 @@ namespace HomegrownApiTester
         readonly ComboBox contentType = Combo(new string[] { "application/json", "text/plain", "application/x-www-form-urlencoded", "application/xml" });
         readonly ComboBox auth = Combo(new string[] { L10n.T("無驗證"), "Bearer Token", "Basic Auth" });
         readonly TextBox user = new TextBox { Width = 210 }, secret = new TextBox { Width = 350, UseSystemPasswordChar = true };
-        readonly TextBox name = new TextBox { Width = 170 };
+        readonly TextBox name = new TextBox { Width = 130 };
         readonly NumericUpDown timeout = new NumericUpDown { Minimum = 1, Maximum = 300, Value = 30, Width = 65 };
         readonly CheckBox redirects = new CheckBox { Text = L10n.T("跟隨重新導向"), Checked = true, AutoSize = true };
         readonly Label status = new Label { Text = L10n.T("就緒"), Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
@@ -73,7 +73,7 @@ namespace HomegrownApiTester
             var main = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5 };
             main.RowStyles.Add(new RowStyle(SizeType.Absolute, 45)); main.RowStyles.Add(new RowStyle(SizeType.Absolute, 42)); main.RowStyles.Add(new RowStyle(SizeType.Percent, 46)); main.RowStyles.Add(new RowStyle(SizeType.Absolute, 34)); main.RowStyles.Add(new RowStyle(SizeType.Percent, 54)); outer.Controls.Add(main, 1, 0);
             var address = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4 };
-            address.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105)); address.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); address.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110)); address.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 75));
+            address.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105)); address.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); address.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110)); address.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90));
             address.Controls.Add(method, 0, 0); address.Controls.Add(url, 1, 0); address.Controls.Add(send, 2, 0); address.Controls.Add(cancel, 3, 0); main.Controls.Add(address, 0, 0);
             var actions = new FlowLayoutPanel { Dock = DockStyle.Fill }; actions.Controls.Add(new Label { Text = L10n.T("收藏名稱"), AutoSize = true, Padding = new Padding(0, 6, 0, 0) }); actions.Controls.Add(name); actions.Controls.Add(Button(L10n.T("儲存"), delegate { SavePreset(); })); actions.Controls.Add(new Label { Text = L10n.T("逾時(秒)"), AutoSize = true, Padding = new Padding(8, 6, 0, 0) }); actions.Controls.Add(timeout); actions.Controls.Add(redirects); main.Controls.Add(actions, 0, 1);
             var requestTabs = new TabControl { Dock = DockStyle.Fill }; AddPage(requestTabs, L10n.T("Query 參數"), query); AddPage(requestTabs, "Headers", headers);

@@ -10,44 +10,44 @@
 
 ## 开发工具
 
-- [API 测试工具](release/ApiTester.exe) — 编辑 HTTP 请求、验证与 Body，查看回应并储存收藏
-- [文件夹命令提示符](release/FolderCommandLauncher.exe) — 选择文件夹后，以一般或系统管理员权限开启命令提示字元
-- [开发工具箱](release/DevToolbox.exe) — 编码／解码、杂凑、JSON 与 URL 格式化
+- [API 测试工具](release/ApiTester.exe) — 编辑 HTTP 请求、身份验证和正文，查看响应并收藏请求
+- [文件夹命令提示符](release/FolderCommandLauncher.exe) — 选择文件夹后，以一般或系统管理员权限开启命令提示符
+- [开发工具箱](release/DevToolbox.exe) — 编码／解码、哈希、JSON 与 URL 格式化
 
 ## 网站与域名
 
-- [SSL 证书到期检查](release/SslCertificateChecker.exe) — 选取本机证书，查看到期日、剩余天数与证书链
+- [SSL 证书到期检查](release/SslCertificateChecker.exe) — 选择本机证书，查看到期日、剩余天数与证书链
 - [HTTP 协议检测](release/HttpProtocolChecker/HttpProtocolChecker.exe) — 输入网址实测 HTTP/1.1、HTTP/2、HTTP/3，显示状态码与耗时
 - [域名 IP / DNS 查询](release/DomainDnsTool.exe) — 查询域名注册日期、DNS，以及 IP 的 ISP／ASN／推估地区
-- [DNS 更新检查](release/DnsPropagationChecker.exe) — 比较主要公共 DNS 的 A／AAAA 回应，查看 IP 是否一致
-- [全球网址响应测试](release/GlobalUrlChecker.exe) — 从主要城市测量网址回应时间，显示 HTTP、连线失败及逾时
+- [DNS 更新检查](release/DnsPropagationChecker.exe) — 比较主要公共 DNS 的 A／AAAA 响应，查看 IP 是否一致
+- [全球网址响应测试](release/GlobalUrlChecker.exe) — 从主要城市测量网址响应时间，显示 HTTP、连接失败及逾时
 
 ## 网络管理
 
-- [网络修复助手](release/NetworkHelper.exe) — 清除 DNS 快取、更新 DHCP IP、网络设置及 DNS／Ping 测试
+- [网络修复助手](release/NetworkHelper.exe) — 清除 DNS 缓存、更新 DHCP IP、网络设置及 DNS／Ping 测试
 - [端口连接测试](release/PortChecker.exe) — 不依赖 Telnet，测试 TCP Port、SSL/TLS 握手与证书状态
 - [Hosts 文件编辑器](release/HostsFileEditor.exe) — 搜索、编辑、停用及备份 Windows hosts 规则
 - [局域网设备扫描](release/LanDeviceScanner.exe) — 搜索同一 C Class 网段内使用中的 IP、名称、类型与 MAC
 
 ## 系统维护
 
-- [C 盘清理助手](release/DiskCleanupHelper.exe) — 预览旧暂存档与当机报告，勾选后移到资源回收筒
-- [硬盘健康检查](release/DiskHealthChecker.exe) — 查看开机磁碟、SSD／HDD 可靠性资料及最近 7 天的储存事件
-- [硬件规格检测](release/HardwareSpecs.exe) — 列出 CPU、内存、显示卡、主机板、BIOS 与实体磁碟规格
-- [SSH 站点管理](release/SshManager.exe) — 管理 SSH 站台，以密码或私钥连线并支援多台终端并排检视
+- [C 盘清理助手](release/DiskCleanupHelper.exe) — 预览旧临时文件与崩溃报告，勾选后移到回收站
+- [硬盘健康检查](release/DiskHealthChecker.exe) — 查看开机磁盘、SSD／HDD 可靠性数据及最近 7 天的存储事件
+- [硬件规格检测](release/HardwareSpecs.exe) — 列出 CPU、内存、显卡、主板、BIOS 与物理磁盘规格
+- [SSH 站点管理](release/SshManager.exe) — 管理 SSH 站点，以密码或私钥连接并支持多台终端并排检视
 - [IIS 检查工具](release/Check-IIS.exe) — 检查本机 IIS 的设置、可能相关的软件与活动线索
 
 ## 多媒体工具
 
-- [网站图片压缩](release/ImageCompressor/ImageCompressor.exe) — 选取文件夹批次压缩 JPG、PNG、WebP，保留尺寸并自动备份
+- [网站图片压缩](release/ImageCompressor/ImageCompressor.exe) — 选择文件夹批次压缩 JPG、PNG、WebP，保留尺寸并自动备份
 - [视频压缩](release/VideoCompressor/VideoCompressor.exe) — 压缩 MP4，支持试压缩预览画质
-- [视频批量压缩](release/FolderVideoCompressor/FolderVideoCompressor.exe) — 批次压缩文件夹内的影片并保留原始档
+- [视频批量压缩](release/FolderVideoCompressor/FolderVideoCompressor.exe) — 批次压缩文件夹内的视频并保留原始档
 - [视频剪辑](release/VideoTrimmer/VideoTrimmer.exe) — 保留 MP4 指定的起讫时间片段
 
 ## 个人应用
 
 - [个人待办](release/PersonalTodo.exe) — 在本机新增、整理及追踪待办事项
 - [密码生成器](release/PasswordGenerator.exe) — 设置长度与字元种类，产生随机密码
-- [文件批量重命名](release/BatchRenamer.exe) — 预览文字取代、前后缀与流水号，检查档名冲突
-- [单位换算](release/UnitConverter.exe) — 换算长度、重量、温度、面积、容量、速度与资料大小
+- [文件批量重命名](release/BatchRenamer.exe) — 预览文字取代、前后缀与流水号，检查文件名冲突
+- [单位换算](release/UnitConverter.exe) — 换算长度、重量、温度、面积、容量、速度与数据大小
 - [货币换算](release/CurrencyConverter.exe) — 查询每日参考汇率，换算新台币、美元、日圆等货币

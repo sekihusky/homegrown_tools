@@ -56,6 +56,8 @@ namespace LanDeviceScanner
             refreshButton.Text = L10n.T("重新偵測");
             refreshButton.Location = new Point(425, 112);
             refreshButton.Size = new Size(92, 36);
+            addressBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            refreshButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             refreshButton.Click += delegate { LoadAddresses(); };
             scanButton.Text = L10n.T("開始搜尋");
             scanButton.Location = new Point(626, 112);

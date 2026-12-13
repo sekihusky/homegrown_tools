@@ -87,14 +87,14 @@ internal sealed class ToolLauncher : Form
         AutoScaleMode = AutoScaleMode.Font;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(1150, 678);
-        MinimumSize = new Size(410, 390);
+        MinimumSize = SizeFromClientSize(new Size(450, 430));
         BackColor = Background;
         ForeColor = TextColor;
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22, 20, 14, 12), ColumnCount = 1, RowCount = 2 };
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var header = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, Margin = new Padding(0, 0, 0, 16) };
+        var header = new FlowLayoutPanel { Dock = DockStyle.Top, Margin = new Padding(0, 0, 0, 16) };
         back.Text = L10n.T("←  返回主選單");
         back.Padding = new Padding(7, 2, 7, 2);
         back.BackColor = Surface;
@@ -130,6 +130,14 @@ internal sealed class ToolLauncher : Form
                 ShowMenu();
             else
                 ShowCards(L10n.T("搜尋結果"), tool => Matches(tool, term));
+        };
+        // Include wrapped rows when the language or the available width changes.
+        language.LocationChanged += delegate
+        {
+            int height = 40;
+            foreach (Control child in header.Controls)
+                height = Math.Max(height, child.Bottom + child.Margin.Bottom);
+            if (header.Height != height) header.Height = height;
         };
         layout.Controls.Add(header, 0, 0);
 
@@ -227,7 +235,7 @@ internal sealed class ToolLauncher : Form
         button.Paint += delegate(object sender, PaintEventArgs e)
         {
             int unit = button.Font.Height;
-            bool compact = button.Height < 10 * unit || button.Width < 14 * unit;
+            bool compact = button.Height < 10 * unit || button.Width < 17 * unit;
             int middle = button.Height / 2;
             int width = button.Width;
             var flags = TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix |
@@ -249,7 +257,8 @@ internal sealed class ToolLauncher : Form
                         TextRenderer.DrawText(e.Graphics, glyph, iconFont, disc, color, flags | TextFormatFlags.NoPadding);
                     }
                     TextRenderer.DrawText(e.Graphics, summary, subtitleFont,
-                        new Rectangle(8, middle + 2 * unit, width - 16, 2 * unit), Muted, flags);
+                        new Rectangle(8, middle + 2 * unit, width - 16, 3 * unit), Muted,
+                        TextFormatFlags.WordBreak | TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix);
                 }
                 int countY = compact ? middle : unit;
                 int countX = compact ? 0 : width - 7 * unit;
@@ -342,7 +351,7 @@ internal sealed class ToolLauncher : Form
         {
             Tool = tool;
             AccessibleName = tool.Name;
-            Height = 222;
+            Height = 238;
             Margin = new Padding(0, 0, 12, 12);
             Padding = new Padding(13);
             BackColor = Surface;
@@ -549,7 +558,7 @@ internal sealed class ToolLauncher : Form
         if (cards.Count == 0)
             return;
         int width = grid.Width - SystemInformation.VerticalScrollBarWidth;
-        int columns = Math.Max(1, Math.Min(4, width / 252));
+        int columns = Math.Max(1, Math.Min(4, width / 292));
         grid.SuspendLayout();
         foreach (ToolCard card in cards)
             card.Width = Math.Max(1, width / columns - card.Margin.Horizontal);

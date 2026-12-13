@@ -127,12 +127,12 @@ internal sealed class BatchRenamer : PersonalToolForm
     {
         var changes = RefreshPreview();
         if (!apply.Enabled) return;
-        if (MessageBox.Show(this, L10n.T("依照預覽變更 ") + changes.Count + L10n.T(" 個檔名？"), Text,
+        if (MessageBox.Show(this, String.Format(L10n.T("依照預覽變更 {0} 個檔名？"), changes.Count), Text,
             MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
         string error = MoveFiles(changes);
         if (error == null) files.Clear();
         RefreshPreview();
-        if (error == null) Status.Text = L10n.T("已完成 ") + changes.Count + L10n.T(" 個檔案改名。");
+        if (error == null) Status.Text = String.Format(L10n.T("已完成 {0} 個檔案改名。"), changes.Count);
         else MessageBox.Show(this, error, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 

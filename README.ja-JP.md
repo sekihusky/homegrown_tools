@@ -10,7 +10,7 @@ Windows の表示言語を使用し、未対応の言語では英語になりま
 
 ## 開発ツール
 
-- [API テスト](release/ApiTester.exe) — HTTP リクエスト、検証、本文を編集し、レスポンスを表示してお気に入りとして保存します
+- [API テスト](release/ApiTester.exe) — 認証と本文を設定して HTTP リクエストを送信し、応答の確認やリクエストの保存が可能
 - [フォルダーでコマンド実行](release/FolderCommandLauncher.exe) — フォルダーを選択した後、通常の権限またはシステム管理者権限でコマンド プロンプトを開きます。
 - [開発ツールボックス](release/DevToolbox.exe) — エンコード/デコード、ハッシュ、JSON、URL フォーマット
 
@@ -25,13 +25,13 @@ Windows の表示言語を使用し、未対応の言語では英語になりま
 ## ネットワーク管理
 
 - [ネットワーク修復](release/NetworkHelper.exe) — DNS キャッシュのクリア、DHCP IP、ネットワーク設定、DNS/Ping テストの更新
-- [ポート接続テスト](release/PortChecker.exe) — Telnet に依存せずに TCP ポート、SSL/TLS ハンドシェイク、資格情報ステータスをテストします。
+- [ポート接続テスト](release/PortChecker.exe) — Telnet に依存せずに TCP ポート、SSL/TLS ハンドシェイク、証明書ステータスをテストします。
 - [Hosts ファイル編集](release/HostsFileEditor.exe) — Windows ホスト ルールの検索、編集、非アクティブ化、バックアップ
 - [LAN 機器スキャン](release/LanDeviceScanner.exe) — 同じ C クラス ネットワーク セグメント内で使用されている IP、名前、タイプ、および MAC を検索します
 
 ## システム保守
 
-- [ディスクのクリーンアップ](release/DiskCleanupHelper.exe) — 古い一時アーカイブとクラッシュ レポートをプレビューして確認し、ごみ箱に移動します
+- [ディスクのクリーンアップ](release/DiskCleanupHelper.exe) — 古い一時ファイルとクラッシュ レポートをプレビューして確認し、ごみ箱に移動します
 - [ディスクの状態確認](release/DiskHealthChecker.exe) — 過去 7 日間のブートディスク、SSD/HDD の信頼性データ、ストレージ イベントを表示します。
 - [ハードウェア仕様](release/HardwareSpecs.exe) — CPU、メモリ、グラフィックス カード、マザーボード、BIOS、物理ディスクの仕様をリストします。
 - [SSH 接続管理](release/SshManager.exe) — SSH サイトを管理し、パスワードまたは秘密キーで接続し、複数の端末を並べて表示できるようにサポートします。
@@ -39,7 +39,7 @@ Windows の表示言語を使用し、未対応の言語では英語になりま
 
 ## メディアツール
 
-- [ウェブ画像圧縮](release/ImageCompressor/ImageCompressor.exe) — JPG、PNG、WebP をバッチ圧縮し、サイズを保持して自動的にバックアップするフォルダーを選択します
+- [ウェブ画像圧縮](release/ImageCompressor/ImageCompressor.exe) — JPG・PNG・WebP の寸法を保って一括圧縮し、原本を自動保存
 - [動画圧縮](release/VideoCompressor/VideoCompressor.exe) — 画質を確認しながら MP4 動画を圧縮
 - [動画の一括圧縮](release/FolderVideoCompressor/FolderVideoCompressor.exe) — フォルダー内のビデオをバッチ圧縮し、元のファイルを保持します
 - [動画の切り出し](release/VideoTrimmer/VideoTrimmer.exe) — MP4 の指定された開始時間セグメントと終了時間セグメントを保持します

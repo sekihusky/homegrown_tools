@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $cultures = 'zh-TW', 'zh-CN', 'en-US', 'ja-JP', 'ko-KR'
 $release = Join-Path $root 'release'
@@ -19,6 +19,14 @@ foreach ($file in 'Messages.tsv', 'Help.tsv') {
         if ($fields.Count -ne 5 -or $fields -contains '' -or !$seen.Add($fields[0])) {
             throw "Invalid or duplicate translation in $file for $($fields[0])"
         }
+        foreach ($literal in '_圖片壓縮備份', '處理報告.csv', '「壓縮完成」') {
+            if ($fields[0].Contains($literal)) {
+                $name = $literal.Trim([char[]]'「」')
+                foreach ($field in $fields) {
+                    if (!$field.Contains($name)) { throw "Missing literal file or directory name $name in $file" }
+                }
+            }
+        }
         $tokens = foreach ($value in $fields) {
             ([regex]::Matches($value, '\{\d+[^}]*\}').Value | Sort-Object) -join ','
         }
@@ -36,6 +44,15 @@ foreach ($entry in $entries) {
     $translate = $manager.GetMethod('T', $flags)
     foreach ($locale in $cultures) {
         $manager.GetMethod('Use', $flags).Invoke($null, @($locale))
+        if ($assembly.GetName().Name -eq 'DiskHealthChecker') {
+            $format = $assembly.GetType('DiskHealthChecker.StorageQuery', $true).GetMethod('TranslateReport', $flags)
+            $details = '  磁碟'
+            $eventText = $format.Invoke($null, @("最近 7 天找到 3 筆符合條件的儲存事件。`r`n$details", 'Events'))
+            if (!$eventText.EndsWith($details) -or !$eventText.Contains('3')) { throw $eventText }
+            $model = $format.Invoke($null, @('磁碟 0  溫度：', 'Disks'))
+            if (!$model.EndsWith('0  溫度：')) { throw $model }
+            if ($locale -eq 'en-US' -and !$eventText.StartsWith('Matching storage events')) { throw $eventText }
+        }
         foreach ($value in $entry.Name, $entry.Description) {
             $actual = $translate.Invoke($null, @($value))
             if ($locale -eq 'en-US' -and $actual -match '\p{IsCJKUnifiedIdeographs}') { throw $value }

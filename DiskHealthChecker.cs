@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -27,6 +28,35 @@ namespace DiskHealthChecker
     {
         internal const string Disks = "Disks";
         internal const string Events = "Events";
+
+        internal static string TranslateReport(string report, string section)
+        {
+            if (L10n.Language == "zh-TW") return report;
+            return Regex.Replace(report, @"[^\r\n]+", match =>
+            {
+                string line = match.Value;
+                // Indented event details come directly from Windows.
+                if (section == Events && line.StartsWith("  ", StringComparison.Ordinal)) return line;
+                Match count = Regex.Match(line, @"^最近 7 天找到 (\d+) 筆符合條件的儲存事件。$");
+                if (count.Success)
+                    return String.Format(L10n.T("最近 7 天找到 {0} 筆符合條件的儲存事件。"), count.Groups[1].Value);
+                string translated = L10n.T(line);
+                if (translated != line) return translated;
+
+                // Leave model names and error details untouched.
+                Match disk = Regex.Match(line, @"^(實體磁碟|磁碟)( .+?)(  \[.*\])?$");
+                if (disk.Success)
+                    return L10n.T(disk.Groups[1].Value) + disk.Groups[2].Value +
+                        Regex.Replace(disk.Groups[3].Value, @"所在磁碟|含開機檔案", role => L10n.T(role.Value));
+                Match error = Regex.Match(line, @"^(\s*(?:Windows )?)([^：]+(?:失敗|無法讀取)[^：]*：)(.*)$");
+                if (error.Success)
+                    return error.Groups[1].Value + L10n.T(error.Groups[2].Value) + error.Groups[3].Value;
+                if (line.StartsWith("  注意：", StringComparison.Ordinal))
+                    line = line.Replace("注意：", "注意： ").Replace("、", ", ").Replace("。請", ". 請");
+                return Regex.Replace(line, @"（已使用）|[一-鿿][一-鿿，。／：、（）]*", part =>
+                    L10n.T(part.Value));
+            });
+        }
 
         internal static async Task<string> ReadAsync(string section)
         {
@@ -57,7 +87,7 @@ namespace DiskHealthChecker
                     return L10n.T("查詢逾時，請重新檢查。");
                 }
                 string report = (await output.ConfigureAwait(false)).TrimEnd();
-                report = System.Text.RegularExpressions.Regex.Replace(report, @"[一-鿿][一-鿿，。／：、（）]*", part => L10n.T(part.Value));
+                report = TranslateReport(report, section);
                 string error = (await errors.ConfigureAwait(false)).Trim();
                 if (process.ExitCode != 0)
                     return report + (report.Length > 0 ? "\r\n\r\n" : "") + L10n.T("查詢失敗。") + (error.Length > 0 ? "\r\n" + error : "");
