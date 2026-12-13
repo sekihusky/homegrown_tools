@@ -7,7 +7,7 @@ internal sealed class PasswordGenerator : PersonalToolForm
 {
     private readonly NumericUpDown length = new NumericUpDown { Minimum = 4, Maximum = 256, Value = 20, Width = 85 };
     private readonly TextBox result = new TextBox { Dock = DockStyle.Fill, ReadOnly = true, Multiline = true,
-        ScrollBars = ScrollBars.Vertical, AccessibleName = "密碼" };
+        ScrollBars = ScrollBars.Vertical, AccessibleName = L10n.T("密碼") };
     private readonly CheckBox[] choices;
     private readonly Button copy;
 
@@ -18,21 +18,21 @@ internal sealed class PasswordGenerator : PersonalToolForm
         Application.Run(new PasswordGenerator());
     }
 
-    private PasswordGenerator() : base("密碼產生器", 600, 390)
+    private PasswordGenerator() : base(L10n.T("密碼產生器"), 600, 390)
     {
         choices = new[] {
-            Choice("大寫", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
-            Choice("小寫", "abcdefghijklmnopqrstuvwxyz"),
-            Choice("數字", "0123456789"),
-            Choice("符號", "!@#$%^&*()-_=+[]{}:,.?/")
+            Choice(L10n.T("大寫"), "ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
+            Choice(L10n.T("小寫"), "abcdefghijklmnopqrstuvwxyz"),
+            Choice(L10n.T("數字"), "0123456789"),
+            Choice(L10n.T("符號"), "!@#$%^&*()-_=+[]{}:,.?/")
         };
-        AddRow(Row(Caption("密碼長度"), length));
+        AddRow(Row(Caption(L10n.T("密碼長度")), length));
         AddRow(Row(choices));
         result.Font = new System.Drawing.Font("Consolas", 14);
         result.BackColor = System.Drawing.Color.White;
         AddRow(result, true);
-        copy = ActionButton("複製密碼", delegate { CopyText(result.Text); });
-        AddRow(Row(ActionButton("重新產生", Generate), copy));
+        copy = ActionButton(L10n.T("複製密碼"), delegate { CopyText(result.Text); });
+        AddRow(Row(ActionButton(L10n.T("重新產生"), Generate), copy));
         AddRow(Status);
         length.ValueChanged += Generate;
         Shown += Generate;
@@ -50,7 +50,7 @@ internal sealed class PasswordGenerator : PersonalToolForm
         var groups = choices.Where(box => box.Checked).Select(box => (string)box.Tag).ToArray();
         copy.Enabled = groups.Length > 0;
         result.Clear();
-        Status.Text = copy.Enabled ? "" : "請至少選一種字元。";
+        Status.Text = copy.Enabled ? "" : L10n.T("請至少選一種字元。");
         if (!copy.Enabled) return;
         string alphabet = String.Concat(groups);
         var password = new char[(int)length.Value];

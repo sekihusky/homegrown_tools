@@ -27,15 +27,15 @@ public class FolderVideoCompressor : VideoCompressor
     {
         public int Done, Failed, Skipped;
         public long Before, After;
-        public string Summary { get { return "完成 " + Done + " 支，失敗 " + Failed + " 支，跳過 " + Skipped + " 個其他檔案。"; } }
+        public string Summary { get { return L10n.T("完成 ") + Done + L10n.T(" 支，失敗 ") + Failed + L10n.T(" 支，跳過 ") + Skipped + L10n.T(" 個其他檔案。"); } }
     }
 
     static void ProcessFolder(string input, string output, VideoEngine engine, Batch batch,
         int quality, bool h264, bool sample, bool speed, string hardware, Action<int,string,bool> report)
     {
-        if (String.IsNullOrWhiteSpace(output)) throw new IOException("請選擇輸出資料夾。");
+        if (String.IsNullOrWhiteSpace(output)) throw new IOException(L10n.T("請選擇輸出資料夾。"));
         if (String.Equals(Path.GetFullPath(input).TrimEnd('\\'), Path.GetFullPath(output).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
-            throw new IOException("請指定與來源不同的輸出資料夾。");
+            throw new IOException(L10n.T("請指定與來源不同的輸出資料夾。"));
 
         var files = new List<string>();
         foreach (string file in Directory.EnumerateFiles(input))
@@ -44,7 +44,7 @@ public class FolderVideoCompressor : VideoCompressor
             if (extensions.Contains(Path.GetExtension(file))) files.Add(file);
             else batch.Skipped++;
         }
-        if (files.Count == 0) { report(0, "此資料夾沒有支援的影片。", true); return; }
+        if (files.Count == 0) { report(0, L10n.T("此資料夾沒有支援的影片。"), true); return; }
         files.Sort(StringComparer.OrdinalIgnoreCase);
         Directory.CreateDirectory(output);
         for (int i = 0; i < files.Count; i++)
@@ -67,13 +67,13 @@ public class FolderVideoCompressor : VideoCompressor
                 batch.Done++;
                 batch.Before += before;
                 batch.After += new FileInfo(target).Length;
-                report((i + 1) * 100 / files.Count, "完成 " + name + " → " + Path.GetFileName(target), true);
+                report((i + 1) * 100 / files.Count, L10n.T("完成 ") + name + " → " + Path.GetFileName(target), true);
             }
             catch (OperationCanceledException) { throw; }
             catch (Exception ex)
             {
                 batch.Failed++;
-                report((i + 1) * 100 / files.Count, "失敗 " + name + " · " + ex.Message.Trim(), true);
+                report((i + 1) * 100 / files.Count, L10n.T("失敗 ") + name + " · " + ex.Message.Trim(), true);
             }
         }
     }
@@ -82,7 +82,7 @@ public class FolderVideoCompressor : VideoCompressor
     {
         if (detecting) return;
         string input = source.Text, output = destination.Text;
-        if (!Directory.Exists(input)) { MessageBox.Show("請選取來源資料夾。"); return; }
+        if (!Directory.Exists(input)) { MessageBox.Show(L10n.T("請選取來源資料夾。")); return; }
         bool h264 = codec.SelectedIndex == 1, speed = priority.SelectedIndex == 0;
         int q = quality.SelectedIndex;
         var devices = available[h264];
@@ -106,15 +106,15 @@ public class FolderVideoCompressor : VideoCompressor
             Busy(false);
             folder.Enabled = batch.Done > 0;
             lastOutput = output;
-            string end = e.Error == null ? "" : e.Error is OperationCanceledException ? "已取消。" : e.Error.Message + " ";
+            string end = e.Error == null ? "" : e.Error is OperationCanceledException ? L10n.T("已取消。") : e.Error.Message + " ";
             status.Text = end + batch.Summary;
-            if (batch.Done > 0) status.Text += sample ? " 試壓合計 " + FormatSize(batch.After) : " " + FormatSize(batch.Before) + " → " + FormatSize(batch.After);
+            if (batch.Done > 0) status.Text += sample ? L10n.T(" 試壓合計 ") + FormatSize(batch.After) : " " + FormatSize(batch.Before) + " → " + FormatSize(batch.After);
         };
         results.Clear();
         Busy(true);
         folder.Enabled = false;
         bar.Value = 0;
-        status.Text = "正在讀取資料夾…";
+        status.Text = L10n.T("正在讀取資料夾…");
         worker.RunWorkerAsync();
     }
 

@@ -50,15 +50,15 @@ namespace SimpleHostsEditor
 
         public MainForm()
         {
-            Text = "Hosts 檔案編輯器";
+            Text = L10n.T("Hosts 檔案編輯器");
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(700, 530);
             MinimumSize = new Size(580, 430);
             Font = new Font("Microsoft JhengHei UI", 10F);
             Icon = SystemIcons.Application;
 
-            var pathLabel = new Label { Text = "Hosts 檔案：" + HostsPath, AutoEllipsis = true, Location = new Point(18, 15), Size = new Size(664, 24), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
-            var searchLabel = new Label { Text = "搜尋：", AutoSize = true, Location = new Point(18, 50) };
+            var pathLabel = new Label { Text = L10n.T("Hosts 檔案：") + HostsPath, AutoEllipsis = true, Location = new Point(18, 15), Size = new Size(664, 24), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            var searchLabel = new Label { Text = L10n.T("搜尋："), AutoSize = true, Location = new Point(18, 50) };
             searchBox.Location = new Point(75, 47);
             searchBox.Size = new Size(607, 27);
             searchBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -77,19 +77,19 @@ namespace SimpleHostsEditor
             grid.RowHeadersVisible = false;
             grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             grid.EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2;
-            grid.Columns.Add(new DataGridViewCheckBoxColumn { Name = "Enabled", HeaderText = "啟用", Width = 58 });
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Ip", HeaderText = "IP 位址", Width = 170 });
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Domain", HeaderText = "網域名稱", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
+            grid.Columns.Add(new DataGridViewCheckBoxColumn { Name = "Enabled", HeaderText = L10n.T("啟用"), Width = 58 });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Ip", HeaderText = L10n.T("IP 位址"), Width = 170 });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Domain", HeaderText = L10n.T("網域名稱"), AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
             grid.CellValueChanged += GridChanged;
             grid.CurrentCellDirtyStateChanged += delegate { if (grid.IsCurrentCellDirty) grid.CommitEdit(DataGridViewDataErrorContexts.Commit); };
             grid.SelectionChanged += delegate { deleteButton.Enabled = grid.SelectedRows.Count > 0; };
 
-            addButton.Text = "新增...";
+            addButton.Text = L10n.T("新增...");
             addButton.Size = new Size(90, 32);
             addButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             addButton.Location = new Point(492, 429);
             addButton.Click += delegate { AddEntry(); };
-            deleteButton.Text = "刪除";
+            deleteButton.Text = L10n.T("刪除");
             deleteButton.Size = new Size(90, 32);
             deleteButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             deleteButton.Location = new Point(592, 429);
@@ -102,17 +102,17 @@ namespace SimpleHostsEditor
             statusLabel.ForeColor = Color.DimGray;
             statusLabel.AutoEllipsis = true;
 
-            saveButton.Text = "儲存";
+            saveButton.Text = L10n.T("儲存");
             saveButton.Size = new Size(90, 34);
             saveButton.Location = new Point(392, 470);
             saveButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             saveButton.Click += delegate { SaveHosts(); };
-            reloadButton.Text = "重新載入";
+            reloadButton.Text = L10n.T("重新載入");
             reloadButton.Size = new Size(90, 34);
             reloadButton.Location = new Point(492, 470);
             reloadButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             reloadButton.Click += delegate { ReloadWithConfirmation(); };
-            var closeButton = new Button { Text = "關閉", Size = new Size(90, 34), Location = new Point(592, 470), Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+            var closeButton = new Button { Text = L10n.T("關閉"), Size = new Size(90, 34), Location = new Point(592, 470), Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
             closeButton.Click += delegate { Close(); };
 
             Controls.AddRange(new Control[] { pathLabel, searchLabel, searchBox, grid, addButton, deleteButton, statusLabel, saveButton, reloadButton, closeButton });
@@ -142,9 +142,9 @@ namespace SimpleHostsEditor
                 }
                 dirty = false;
                 RefreshGrid();
-                statusLabel.Text = string.Format("已載入 {0} 筆規則{1}", entries.Count, IsAdministrator() ? "（系統管理員）" : "（唯讀權限）");
+                statusLabel.Text = string.Format(L10n.T("已載入 {0} 筆規則{1}"), entries.Count, IsAdministrator() ? L10n.T("（系統管理員）") : L10n.T("（唯讀權限）"));
             }
-            catch (Exception ex) { ShowError("無法讀取 hosts 檔案", ex); }
+            catch (Exception ex) { ShowError(L10n.T("無法讀取 hosts 檔案"), ex); }
         }
 
         private void RefreshGrid()
@@ -171,7 +171,7 @@ namespace SimpleHostsEditor
             entry.Ip = Convert.ToString(row.Cells["Ip"].Value ?? "").Trim();
             entry.Domain = Convert.ToString(row.Cells["Domain"].Value ?? "").Trim();
             dirty = true;
-            statusLabel.Text = "有尚未儲存的變更";
+            statusLabel.Text = L10n.T("有尚未儲存的變更");
         }
 
         private void AddEntry()
@@ -185,7 +185,7 @@ namespace SimpleHostsEditor
                 RefreshGrid();
                 grid.ClearSelection();
                 if (grid.Rows.Count > 0) { grid.Rows[grid.Rows.Count - 1].Selected = true; grid.FirstDisplayedScrollingRowIndex = grid.Rows.Count - 1; }
-                statusLabel.Text = "已新增規則，請按儲存套用";
+                statusLabel.Text = L10n.T("已新增規則，請按儲存套用");
             }
         }
 
@@ -193,11 +193,11 @@ namespace SimpleHostsEditor
         {
             var selected = grid.SelectedRows.Cast<DataGridViewRow>().Select(r => r.Tag as HostEntry).Where(x => x != null).ToList();
             if (selected.Count == 0) return;
-            if (MessageBox.Show(this, "確定刪除選取的 " + selected.Count + " 筆規則？", "確認刪除", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (MessageBox.Show(this, L10n.T("確定刪除選取的 ") + selected.Count + L10n.T(" 筆規則？"), L10n.T("確認刪除"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             foreach (HostEntry entry in selected) entries.Remove(entry);
             dirty = true;
             RefreshGrid();
-            statusLabel.Text = "已刪除規則，請按儲存套用";
+            statusLabel.Text = L10n.T("已刪除規則，請按儲存套用");
         }
 
         private bool ValidateEntries()
@@ -205,8 +205,8 @@ namespace SimpleHostsEditor
             foreach (HostEntry entry in entries)
             {
                 IPAddress parsed;
-                if (!IPAddress.TryParse(entry.Ip, out parsed)) { MessageBox.Show(this, "IP 位址格式不正確：" + entry.Ip, "無法儲存", MessageBoxButtons.OK, MessageBoxIcon.Warning); return false; }
-                if (entry.Domain.Length == 0 || entry.Domain.Any(char.IsWhiteSpace) || entry.Domain.Contains("#")) { MessageBox.Show(this, "網域名稱格式不正確：" + entry.Domain, "無法儲存", MessageBoxButtons.OK, MessageBoxIcon.Warning); return false; }
+                if (!IPAddress.TryParse(entry.Ip, out parsed)) { MessageBox.Show(this, L10n.T("IP 位址格式不正確：") + entry.Ip, L10n.T("無法儲存"), MessageBoxButtons.OK, MessageBoxIcon.Warning); return false; }
+                if (entry.Domain.Length == 0 || entry.Domain.Any(char.IsWhiteSpace) || entry.Domain.Contains("#")) { MessageBox.Show(this, L10n.T("網域名稱格式不正確：") + entry.Domain, L10n.T("無法儲存"), MessageBoxButtons.OK, MessageBoxIcon.Warning); return false; }
             }
             return true;
         }
@@ -237,11 +237,11 @@ namespace SimpleHostsEditor
                 File.WriteAllLines(HostsPath, output.ToArray(), new UTF8Encoding(false));
                 FlushDns();
                 LoadHosts();
-                statusLabel.Text = "儲存完成；備份：" + Path.GetFileName(backup);
-                MessageBox.Show(this, "Hosts 檔案已儲存，DNS 快取已清除。\n\n備份檔：" + backup, "儲存完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                statusLabel.Text = L10n.T("儲存完成；備份：") + Path.GetFileName(backup);
+                MessageBox.Show(this, L10n.T("Hosts 檔案已儲存，DNS 快取已清除。\n\n備份檔：") + backup, L10n.T("儲存完成"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            catch (UnauthorizedAccessException ex) { ShowError("沒有寫入權限，請以系統管理員身分執行本程式", ex); }
-            catch (Exception ex) { ShowError("儲存 hosts 檔案失敗", ex); }
+            catch (UnauthorizedAccessException ex) { ShowError(L10n.T("沒有寫入權限，請以系統管理員身分執行本程式"), ex); }
+            catch (Exception ex) { ShowError(L10n.T("儲存 hosts 檔案失敗"), ex); }
         }
 
         private bool WasManagedLine(int line)
@@ -263,14 +263,14 @@ namespace SimpleHostsEditor
 
         private void ReloadWithConfirmation()
         {
-            if (dirty && MessageBox.Show(this, "放棄尚未儲存的變更並重新載入？", "重新載入", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (dirty && MessageBox.Show(this, L10n.T("放棄尚未儲存的變更並重新載入？"), L10n.T("重新載入"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             LoadHosts();
         }
 
         private void OnFormClosing(object sender, FormClosingEventArgs e)
         {
             if (!dirty) return;
-            DialogResult result = MessageBox.Show(this, "目前有尚未儲存的變更，要直接關閉嗎？", "尚未儲存", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            DialogResult result = MessageBox.Show(this, L10n.T("目前有尚未儲存的變更，要直接關閉嗎？"), L10n.T("尚未儲存"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (result != DialogResult.Yes) e.Cancel = true;
         }
 
@@ -302,19 +302,19 @@ namespace SimpleHostsEditor
 
         public AddHostForm()
         {
-            Text = "新增 Hosts 規則";
+            Text = L10n.T("新增 Hosts 規則");
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
             ClientSize = new Size(440, 175);
             Font = new Font("Microsoft JhengHei UI", 10F);
-            var ipLabel = new Label { Text = "IP 位址：", AutoSize = true, Location = new Point(18, 27) };
+            var ipLabel = new Label { Text = L10n.T("IP 位址："), AutoSize = true, Location = new Point(18, 27) };
             ipBox.Location = new Point(100, 23); ipBox.Size = new Size(315, 27);
-            var domainLabel = new Label { Text = "網域名稱：", AutoSize = true, Location = new Point(18, 69) };
+            var domainLabel = new Label { Text = L10n.T("網域名稱："), AutoSize = true, Location = new Point(18, 69) };
             domainBox.Location = new Point(100, 65); domainBox.Size = new Size(315, 27);
-            var ok = new Button { Text = "確定", DialogResult = DialogResult.None, Location = new Point(235, 116), Size = new Size(85, 33) };
-            var cancel = new Button { Text = "取消", DialogResult = DialogResult.Cancel, Location = new Point(330, 116), Size = new Size(85, 33) };
+            var ok = new Button { Text = L10n.T("確定"), DialogResult = DialogResult.None, Location = new Point(235, 116), Size = new Size(85, 33) };
+            var cancel = new Button { Text = L10n.T("取消"), DialogResult = DialogResult.Cancel, Location = new Point(330, 116), Size = new Size(85, 33) };
             ok.Click += delegate { ValidateAndClose(); };
             Controls.AddRange(new Control[] { ipLabel, ipBox, domainLabel, domainBox, ok, cancel });
             AcceptButton = ok; CancelButton = cancel;
@@ -323,8 +323,8 @@ namespace SimpleHostsEditor
         private void ValidateAndClose()
         {
             IPAddress parsed;
-            if (!IPAddress.TryParse(Ip, out parsed)) { MessageBox.Show(this, "請輸入有效的 IPv4 或 IPv6 位址。", "輸入錯誤", MessageBoxButtons.OK, MessageBoxIcon.Warning); ipBox.Focus(); return; }
-            if (Domain.Length == 0 || Domain.Any(char.IsWhiteSpace) || Domain.Contains("#")) { MessageBox.Show(this, "請輸入有效的網域名稱，不可包含空白或 #。", "輸入錯誤", MessageBoxButtons.OK, MessageBoxIcon.Warning); domainBox.Focus(); return; }
+            if (!IPAddress.TryParse(Ip, out parsed)) { MessageBox.Show(this, L10n.T("請輸入有效的 IPv4 或 IPv6 位址。"), L10n.T("輸入錯誤"), MessageBoxButtons.OK, MessageBoxIcon.Warning); ipBox.Focus(); return; }
+            if (Domain.Length == 0 || Domain.Any(char.IsWhiteSpace) || Domain.Contains("#")) { MessageBox.Show(this, L10n.T("請輸入有效的網域名稱，不可包含空白或 #。"), L10n.T("輸入錯誤"), MessageBoxButtons.OK, MessageBoxIcon.Warning); domainBox.Focus(); return; }
             DialogResult = DialogResult.OK;
         }
     }

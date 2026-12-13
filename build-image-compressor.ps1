@@ -56,7 +56,7 @@ try {
     $writer.Write([uint16]1); $writer.Write([uint16]32); $writer.Write([uint32]$data.Length); $writer.Write([uint32]22); $writer.Write($data)
 } finally { $writer.Dispose(); $g.Dispose(); $bitmap.Dispose(); $green.Dispose(); $pen.Dispose() }
 $compiler = Join-Path $roslyn 'tasks\net472\csc.exe'
-& $compiler /nologo /target:winexe /platform:x64 /optimize+ /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/reference:$facade" "/reference:$output\Magick.NET-Q8-x64.dll" "/reference:$output\Magick.NET.Core.dll" "/win32icon:$icon" "/out:$output\ImageCompressor.exe" (Join-Path $PSScriptRoot 'ImageCompressor.cs')
+& $compiler /nologo /codepage:65001 "/resource:$(Join-Path $PSScriptRoot 'Localization\Messages.tsv'),Messages.tsv" /target:winexe /platform:x64 /optimize+ /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/reference:$facade" "/reference:$output\Magick.NET-Q8-x64.dll" "/reference:$output\Magick.NET.Core.dll" "/win32icon:$icon" "/out:$output\ImageCompressor.exe" (Join-Path $PSScriptRoot 'ImageCompressor.cs') (Join-Path $PSScriptRoot 'Localization\LanguageManager.cs')
 if ($LASTEXITCODE -ne 0) { throw 'ImageCompressor compilation failed.' }
 @'
 <?xml version="1.0" encoding="utf-8"?>

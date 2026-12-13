@@ -13,10 +13,10 @@ $sshLibrary = Join-Path $PSScriptRoot 'packages\SSH.NET.2020.0.2\lib\net40\Renci
 if (-not (Test-Path -LiteralPath $sshLibrary)) { throw "SSH.NET library not found: $sshLibrary" }
 $outputFile = Join-Path $outputDirectory 'SshManager.exe'
 
-& $compiler /nologo /target:winexe /optimize+ /platform:anycpu `
+& $compiler /nologo /codepage:65001 "/resource:$(Join-Path $PSScriptRoot 'Localization\Messages.tsv'),Messages.tsv" /target:winexe /optimize+ /platform:anycpu `
     "/win32icon:$(Join-Path $PSScriptRoot 'assets\icons\ssh-manager.ico')" `
     /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Runtime.Serialization.dll /reference:System.Security.dll `
-    "/reference:$sshLibrary" "/resource:$sshLibrary,SshManager.Renci.SshNet.dll" "/out:$outputFile" (Join-Path $PSScriptRoot 'SshManager.cs')
+    "/reference:$sshLibrary" "/resource:$sshLibrary,SshManager.Renci.SshNet.dll" "/out:$outputFile" (Join-Path $PSScriptRoot 'SshManager.cs') (Join-Path $PSScriptRoot 'Localization\LanguageManager.cs')
 if ($LASTEXITCODE -ne 0) { throw "Build failed with exit code $LASTEXITCODE" }
 Remove-Item -LiteralPath (Join-Path $outputDirectory 'Renci.SshNet.dll') -Force -ErrorAction SilentlyContinue
 Write-Host "Build complete: $outputFile" -ForegroundColor Green

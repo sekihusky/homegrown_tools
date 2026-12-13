@@ -45,8 +45,8 @@ internal sealed class ToolLauncher : Form
     private static readonly Color DisabledButton = Color.FromArgb(120, 138, 161);
     private readonly FlowLayoutPanel grid = new FlowLayoutPanel();
     private readonly TableLayoutPanel menu = new TableLayoutPanel { Dock = DockStyle.Fill, Margin = Padding.Empty };
-    private readonly TextBox search = new TextBox { AccessibleName = "搜尋全部工具", Width = 200, BorderStyle = BorderStyle.None, BackColor = Surface, ForeColor = TextColor };
-    private readonly Label empty = new Label { Dock = DockStyle.Fill, Text = "找不到符合的工具，請換個關鍵字。", TextAlign = ContentAlignment.MiddleCenter, ForeColor = Muted, Visible = false };
+    private readonly TextBox search = new TextBox { AccessibleName = L10n.T("搜尋全部工具"), Width = 200, BorderStyle = BorderStyle.None, BackColor = Surface, ForeColor = TextColor };
+    private readonly Label empty = new Label { Dock = DockStyle.Fill, Text = L10n.T("找不到符合的工具，請換個關鍵字。"), TextAlign = ContentAlignment.MiddleCenter, ForeColor = Muted, Visible = false };
     private readonly Label heading = new Label();
     private readonly Button back = new Button();
     private Button selectedCategory;
@@ -55,19 +55,33 @@ internal sealed class ToolLauncher : Form
     private readonly string release = Path.GetDirectoryName(currentExecutable);
     private readonly string root;
     private Tool installing;
+    private readonly ComboBox language = new ComboBox
+    {
+        AccessibleName = "Language", DropDownStyle = ComboBoxStyle.DropDownList, Width = 160,
+        Margin = new Padding(10, 6, 0, 0)
+    };
+    private bool reloadLanguage;
 
     [STAThread]
     private static void Main()
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new ToolLauncher());
+        bool reload;
+        do
+        {
+            using (var launcher = new ToolLauncher())
+            {
+                Application.Run(launcher);
+                reload = launcher.reloadLanguage;
+            }
+        } while (reload);
     }
 
     private ToolLauncher()
     {
         root = Path.GetFullPath(Path.Combine(release, ".."));
-        Text = "工具總覽";
+        Text = L10n.T("工具總覽");
         Icon = Icon.ExtractAssociatedIcon(currentExecutable);
         Font = SystemFonts.MessageBoxFont;
         AutoScaleMode = AutoScaleMode.Font;
@@ -81,7 +95,7 @@ internal sealed class ToolLauncher : Form
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         var header = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, Margin = new Padding(0, 0, 0, 16) };
-        back.Text = "←  返回主選單";
+        back.Text = L10n.T("←  返回主選單");
         back.Padding = new Padding(7, 2, 7, 2);
         back.BackColor = Surface;
         back.FlatAppearance.BorderSize = 0;
@@ -92,6 +106,7 @@ internal sealed class ToolLauncher : Form
         back.Visible = false;
         back.Click += delegate { ReturnHome(); };
         heading.Text = Text;
+        heading.UseMnemonic = false;
         heading.Font = new Font(Font.FontFamily, 20, FontStyle.Bold);
         heading.AutoSize = true;
         header.Controls.Add(back);
@@ -101,23 +116,27 @@ internal sealed class ToolLauncher : Form
             AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Surface,
             Margin = new Padding(6, 4, 0, 0), Padding = new Padding(8, 5, 8, 5), WrapContents = false
         };
-        finder.Controls.Add(new Label { Text = "搜尋全部", AutoSize = true, ForeColor = Accent, Margin = new Padding(0, 3, 9, 0) });
+        finder.Controls.Add(new Label { Text = L10n.T("搜尋全部"), AutoSize = true, ForeColor = Accent, Margin = new Padding(0, 3, 9, 0) });
         finder.Controls.Add(search);
         header.Controls.Add(finder);
+        language.Items.AddRange(new object[] { L10n.T("自動偵測"), "繁體中文", "简体中文", "English", "日本語", "한국어" });
+        language.SelectedIndex = Array.IndexOf(L10n.Choices, L10n.Preference);
+        language.SelectionChangeCommitted += ChangeLanguage;
+        header.Controls.Add(language);
         search.TextChanged += delegate
         {
             string term = search.Text.Trim();
             if (term.Length == 0)
                 ShowMenu();
             else
-                ShowCards("搜尋結果", tool => Matches(tool, term));
+                ShowCards(L10n.T("搜尋結果"), tool => Matches(tool, term));
         };
         layout.Controls.Add(header, 0, 0);
 
         grid.Dock = DockStyle.Fill;
         grid.Margin = Padding.Empty;
         grid.AutoScroll = true;
-        grid.AccessibleName = "工具卡片";
+        grid.AccessibleName = L10n.T("工具卡片");
         grid.SizeChanged += delegate { ResizeCards(); };
         var body = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
         grid.Visible = false;
@@ -147,15 +166,35 @@ internal sealed class ToolLauncher : Form
         }
         ResizeCards();
         grid.ResumeLayout();
-        AddCategory("開發工具", "\uE943", "API 測試、命令提示字元與工具箱", Accent);
-        AddCategory("網站與網域", "\uE774", "HTTP、SSL、DNS 與全球網址測試", Color.FromArgb(140, 195, 255));
-        AddCategory("網路管理", "\uE701", "網路修復、Port、區網掃描與 Hosts", Color.FromArgb(208, 178, 255));
-        AddCategory("系統維護", "\uE90F", "硬體檢查、磁碟清理、SSH 與 IIS", Attention);
-        AddCategory("多媒體工具", "\uE714", "圖片壓縮、影片壓縮與剪輯", Color.FromArgb(255, 161, 188));
-        AddCategory("個人應用", "\uE8FD", "待辦、密碼、批次改名與單位、貨幣換算", Color.FromArgb(170, 226, 145));
+        AddCategory(L10n.T("開發工具"), "\uE943", L10n.T("API 測試、命令提示字元與工具箱"), Accent);
+        AddCategory(L10n.T("網站與網域"), "\uE774", L10n.T("HTTP、SSL、DNS 與全球網址測試"), Color.FromArgb(140, 195, 255));
+        AddCategory(L10n.T("網路管理"), "\uE701", L10n.T("網路修復、Port、區網掃描與 Hosts"), Color.FromArgb(208, 178, 255));
+        AddCategory(L10n.T("系統維護"), "\uE90F", L10n.T("硬體檢查、磁碟清理、SSH 與 IIS"), Attention);
+        AddCategory(L10n.T("多媒體工具"), "\uE714", L10n.T("圖片壓縮、影片壓縮與剪輯"), Color.FromArgb(255, 161, 188));
+        AddCategory(L10n.T("個人應用"), "\uE8FD", L10n.T("待辦、密碼、批次改名與單位、貨幣換算"), Color.FromArgb(170, 226, 145));
         menu.SizeChanged += delegate { ArrangeMenu(); };
         ArrangeMenu();
         RefreshCards();
+    }
+
+    private void ChangeLanguage(object sender, EventArgs e)
+    {
+        string choice = L10n.Choices[language.SelectedIndex];
+        if (choice == L10n.Preference) return;
+        try
+        {
+            L10n.Save(choice);
+            reloadLanguage = true;
+            Close();
+        }
+        catch (IOException ex) { ReportLanguageError(ex); }
+        catch (UnauthorizedAccessException ex) { ReportLanguageError(ex); }
+    }
+
+    private void ReportLanguageError(Exception ex)
+    {
+        language.SelectedIndex = Array.IndexOf(L10n.Choices, L10n.Preference);
+        MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     private void ArrangeMenu()
@@ -179,7 +218,7 @@ internal sealed class ToolLauncher : Form
         int count = cards.FindAll(card => card.Tool.Category == name).Count;
         var button = new Button
         {
-            AccessibleName = name, AccessibleDescription = count + " 個工具　" + summary, Dock = DockStyle.Fill,
+            AccessibleName = name, AccessibleDescription = count + L10n.T(" 個工具　") + summary, Dock = DockStyle.Fill,
             FlatStyle = FlatStyle.Flat, BackColor = Surface, Cursor = Cursors.Hand,
             Margin = new Padding(0, 0, 8, 12), TabIndex = menu.Controls.Count
         };
@@ -191,7 +230,7 @@ internal sealed class ToolLauncher : Form
             bool compact = button.Height < 10 * unit || button.Width < 14 * unit;
             int middle = button.Height / 2;
             int width = button.Width;
-            var flags = TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter |
+            var flags = TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix |
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis;
             using (var titleFont = new Font(Font.FontFamily, compact ? 12 : 16, FontStyle.Bold))
             using (var subtitleFont = new Font(Font.FontFamily, 10))
@@ -214,7 +253,7 @@ internal sealed class ToolLauncher : Form
                 }
                 int countY = compact ? middle : unit;
                 int countX = compact ? 0 : width - 7 * unit;
-                TextRenderer.DrawText(e.Graphics, count + " 個工具", Font,
+                TextRenderer.DrawText(e.Graphics, count + L10n.T(" 個工具"), Font,
                     new Rectangle(countX, countY, width - countX, 2 * unit), color, flags);
             }
         };
@@ -323,12 +362,13 @@ internal sealed class ToolLauncher : Form
             artwork = LoadArtwork(tool.Executable, fallback);
             header.Controls.Add(new PictureBox { Size = new Size(34, 34), SizeMode = PictureBoxSizeMode.Zoom, Image = artwork }, 0, 0);
             titleFont = new Font(font.FontFamily, 11, FontStyle.Bold);
-            var title = new Label { Text = tool.Name, AutoEllipsis = true, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = titleFont };
+            var title = new Label { Text = tool.Name, UseMnemonic = false, AutoEllipsis = true, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = titleFont };
             header.Controls.Add(title, 1, 0);
             content.Controls.Add(header, 0, 1);
             toolTip.SetToolTip(title, tool.Name);
 
-            var description = new Label { Text = tool.Description, AutoEllipsis = true, Dock = DockStyle.Fill, ForeColor = Muted };
+            var description = new Label { Text = tool.Description, UseMnemonic = false, AutoEllipsis = true, Dock = DockStyle.Fill, ForeColor = Muted };
+            toolTip.SetToolTip(description, tool.Description);
             content.Controls.Add(description, 0, 2);
             toolTip.SetToolTip(description, tool.Description);
 
@@ -340,14 +380,14 @@ internal sealed class ToolLauncher : Form
                     ActiveLinkColor = TextColor, DisabledLinkColor = Muted
                 };
                 content.Controls.Add(DependencyDetails, 0, 3);
-                toolTip.SetToolTip(DependencyDetails, "查看每個依賴檔案的狀態");
+                toolTip.SetToolTip(DependencyDetails, L10n.T("查看每個依賴檔案的狀態"));
             }
 
             var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
             actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58));
             actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
             Primary.Margin = new Padding(0, 0, 7, 0);
-            Help.Text = "使用說明";
+            Help.Text = L10n.T("使用說明");
             Help.ForeColor = TextColor;
             actions.Controls.Add(Primary, 0, 0);
             actions.Controls.Add(Help, 1, 0);
@@ -362,9 +402,9 @@ internal sealed class ToolLauncher : Form
             bool ready = executableExists && missing == 0;
             bool busy = Tool == installing;
             NeedsSetup = !ready && File.Exists(Tool.SetupScript);
-            status.Text = busy ? "安裝中…" : ready ? "可開啟" : executableExists ? "尚未就緒" : "缺少執行檔";
+            status.Text = busy ? L10n.T("安裝中…") : ready ? L10n.T("可開啟") : executableExists ? L10n.T("尚未就緒") : L10n.T("缺少執行檔");
             status.ForeColor = ready && !busy ? Accent : Attention;
-            Primary.Text = busy ? "安裝中…" : NeedsSetup ? "安裝依賴" : missing > 0 ? "無安裝腳本" : "開啟工具";
+            Primary.Text = busy ? L10n.T("安裝中…") : NeedsSetup ? L10n.T("安裝依賴") : missing > 0 ? L10n.T("無安裝腳本") : L10n.T("開啟工具");
             Primary.Enabled = !busy && (ready || (NeedsSetup && installing == null));
             Primary.BackColor = Primary.Enabled ? Accent : DisabledButton;
             Primary.ForeColor = Background;
@@ -372,9 +412,9 @@ internal sealed class ToolLauncher : Form
             Help.BackColor = Help.Enabled ? Background : DisabledButton;
             if (DependencyDetails != null)
             {
-                DependencyDetails.Text = busy ? "依賴安裝中…" : missing > 0
-                    ? String.Format("缺少 {0}/{1} 項依賴", missing, Tool.Dependencies.Length)
-                    : String.Format("依賴已備妥 {0}/{0}", Tool.Dependencies.Length);
+                DependencyDetails.Text = busy ? L10n.T("依賴安裝中…") : missing > 0
+                    ? String.Format(L10n.T("缺少 {0}/{1} 項依賴"), missing, Tool.Dependencies.Length)
+                    : String.Format(L10n.T("依賴已備妥 {0}/{0}"), Tool.Dependencies.Length);
                 DependencyDetails.LinkColor = missing > 0 ? Attention : Accent;
                 DependencyDetails.Enabled = !busy;
             }
@@ -476,9 +516,9 @@ internal sealed class ToolLauncher : Form
             }
             catalog.Add(new Tool
             {
-                Category = category,
-                Name = row.Groups["name"].Value,
-                Description = row.Groups["description"].Value,
+                Category = L10n.T(category),
+                Name = L10n.T(row.Groups["name"].Value),
+                Description = L10n.T(row.Groups["description"].Value),
                 Executable = executable,
                 Documentation = documentation,
                 HelpResource = row.Groups["docs"].Value,
@@ -518,6 +558,7 @@ internal sealed class ToolLauncher : Form
 
     private void RefreshCards()
     {
+        language.Enabled = installing == null;
         foreach (ToolCard card in cards)
             card.RefreshState(installing);
     }
@@ -540,10 +581,10 @@ internal sealed class ToolLauncher : Form
             {
                 await Task.Run(() => process.WaitForExit());
                 if (process.ExitCode != 0)
-                    throw new InvalidOperationException("安裝腳本執行失敗，結束碼 " + process.ExitCode + "。請參閱使用說明。");
+                    throw new InvalidOperationException(L10n.T("安裝腳本執行失敗，結束碼 ") + process.ExitCode + L10n.T("。請參閱使用說明。"));
             }
             if (tool.CountMissingDependencies() > 0 || !File.Exists(tool.Executable))
-                throw new InvalidOperationException("腳本已結束，但仍缺少執行檔或依賴。");
+                throw new InvalidOperationException(L10n.T("腳本已結束，但仍缺少執行檔或依賴。"));
         }
         catch (Win32Exception ex)
         {
@@ -570,11 +611,11 @@ internal sealed class ToolLauncher : Form
         {
             View = View.Details, HeaderStyle = ColumnHeaderStyle.Nonclickable, FullRowSelect = true,
             MultiSelect = false, BackColor = Surface, ForeColor = TextColor, BorderStyle = BorderStyle.None,
-            ShowItemToolTips = true, AccessibleName = "依賴檔案狀態"
+            ShowItemToolTips = true, AccessibleName = L10n.T("依賴檔案狀態")
         })
         {
-            list.Columns.Add("狀態", 112);
-            list.Columns.Add("所需檔案");
+            list.Columns.Add(L10n.T("狀態"), 112);
+            list.Columns.Add(L10n.T("所需檔案"));
             list.ClientSizeChanged += delegate
             {
                 list.Columns[1].Width = Math.Max(60, list.ClientSize.Width - list.Columns[0].Width - SystemInformation.VerticalScrollBarWidth);
@@ -583,12 +624,12 @@ internal sealed class ToolLauncher : Form
             foreach (string dependency in tool.Dependencies)
             {
                 bool exists = File.Exists(dependency);
-                var item = new ListViewItem(exists ? "已備妥" : "未找到") { UseItemStyleForSubItems = false, ToolTipText = dependency };
+                var item = new ListViewItem(exists ? L10n.T("已備妥") : L10n.T("未找到")) { UseItemStyleForSubItems = false, ToolTipText = dependency };
                 item.SubItems[0].ForeColor = exists ? Accent : Attention;
                 item.SubItems.Add(dependency.Substring(directory.Length));
                 list.Items.Add(item);
             }
-            ShowDetailDialog(tool.Name + "｜依賴狀態", list, new Size(580, 300));
+            ShowDetailDialog(tool.Name + L10n.T("｜依賴狀態"), list, new Size(580, 300));
         }
     }
 
@@ -604,7 +645,7 @@ internal sealed class ToolLauncher : Form
                 using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(tool.HelpResource))
                 {
                     if (stream == null)
-                        throw new FileNotFoundException("找不到使用說明。");
+                        throw new FileNotFoundException(L10n.T("找不到使用說明。"));
                     using (var reader = new StreamReader(stream))
                         document = reader.ReadToEnd();
                 }
@@ -629,7 +670,7 @@ internal sealed class ToolLauncher : Form
             {
                 Dock = DockStyle.Fill, Margin = Padding.Empty, BorderStyle = BorderStyle.None,
                 BackColor = Surface, ForeColor = TextColor, Font = bodyFont, DetectUrls = false,
-                ReadOnly = true, ScrollBars = RichTextBoxScrollBars.Vertical, AccessibleName = "使用說明內容"
+                ReadOnly = true, ScrollBars = RichTextBoxScrollBars.Vertical, AccessibleName = L10n.T("使用說明內容")
             };
             bool code = false;
             using (var reader = new StringReader(document))
@@ -642,6 +683,7 @@ internal sealed class ToolLauncher : Form
                         code = !code;
                         continue;
                     }
+                    if (!code) line = L10n.T(line);
                     bool heading = !code && Regex.IsMatch(line, "^#{1,6} ");
                     if (heading)
                         line = line.TrimStart('#', ' ');
@@ -660,7 +702,7 @@ internal sealed class ToolLauncher : Form
             }
             body.Select(0, 0);
             body.ScrollToCaret();
-            ShowDetailDialog(tool.Name + "｜使用說明", body, new Size(720, 560));
+            ShowDetailDialog(tool.Name + L10n.T("｜使用說明"), body, new Size(720, 560));
         }
     }
 
@@ -683,7 +725,7 @@ internal sealed class ToolLauncher : Form
             layout.Controls.Add(body, 0, 0);
             var close = new Button
             {
-                Text = "關閉", DialogResult = DialogResult.Cancel, Anchor = AnchorStyles.Right,
+                Text = L10n.T("關閉"), DialogResult = DialogResult.Cancel, Anchor = AnchorStyles.Right,
                 Size = new Size(92, 34), Margin = new Padding(0, 12, 0, 0),
                 FlatStyle = FlatStyle.Flat, BackColor = Accent, ForeColor = Background
             };
@@ -702,7 +744,7 @@ internal sealed class ToolLauncher : Form
         try
         {
             if (!File.Exists(path))
-                throw new FileNotFoundException("找不到執行檔，請確認工具已放在發行目錄中。");
+                throw new FileNotFoundException(L10n.T("找不到執行檔，請確認工具已放在發行目錄中。"));
             Process.Start(new ProcessStartInfo(path) { WorkingDirectory = Path.GetDirectoryName(path), UseShellExecute = true });
         }
         catch (Win32Exception ex)

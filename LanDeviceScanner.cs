@@ -38,7 +38,7 @@ namespace LanDeviceScanner
 
         public MainForm()
         {
-            Text = "區域網路裝置掃描器";
+            Text = L10n.T("區域網路裝置掃描器");
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(850, 575);
             MinimumSize = new Size(720, 500);
@@ -46,18 +46,18 @@ namespace LanDeviceScanner
             Icon = SystemIcons.Information;
             BackColor = Color.FromArgb(246, 248, 251);
 
-            var title = new Label { Text = "區域網路裝置掃描器", AutoSize = true, Location = new Point(24, 18), Font = new Font(Font.FontFamily, 18F, FontStyle.Bold), ForeColor = Color.FromArgb(28, 38, 55) };
-            var subtitle = new Label { Text = "找出同一個 /24（C Class）網段內正在使用的 IP", AutoSize = true, Location = new Point(27, 55), ForeColor = Color.DimGray };
-            var addressLabel = new Label { Text = "選擇本機 IPv4", AutoSize = true, Location = new Point(24, 91) };
+            var title = new Label { Text = L10n.T("區域網路裝置掃描器"), AutoSize = true, Location = new Point(24, 18), Font = new Font(Font.FontFamily, 18F, FontStyle.Bold), ForeColor = Color.FromArgb(28, 38, 55) };
+            var subtitle = new Label { Text = L10n.T("找出同一個 /24（C Class）網段內正在使用的 IP"), AutoSize = true, Location = new Point(27, 55), ForeColor = Color.DimGray };
+            var addressLabel = new Label { Text = L10n.T("選擇本機 IPv4"), AutoSize = true, Location = new Point(24, 91) };
 
             addressBox.DropDownStyle = ComboBoxStyle.DropDownList;
             addressBox.Location = new Point(24, 116);
             addressBox.Size = new Size(390, 29);
-            refreshButton.Text = "重新偵測";
+            refreshButton.Text = L10n.T("重新偵測");
             refreshButton.Location = new Point(425, 112);
             refreshButton.Size = new Size(92, 36);
             refreshButton.Click += delegate { LoadAddresses(); };
-            scanButton.Text = "開始搜尋";
+            scanButton.Text = L10n.T("開始搜尋");
             scanButton.Location = new Point(626, 112);
             scanButton.Size = new Size(96, 36);
             scanButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -66,14 +66,14 @@ namespace LanDeviceScanner
             scanButton.FlatStyle = FlatStyle.Flat;
             scanButton.FlatAppearance.BorderSize = 0;
             scanButton.Click += async delegate { await StartScan(); };
-            stopButton.Text = "停止";
+            stopButton.Text = L10n.T("停止");
             stopButton.Location = new Point(732, 112);
             stopButton.Size = new Size(94, 36);
             stopButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             stopButton.Enabled = false;
             stopButton.Click += delegate { if (cancellation != null) cancellation.Cancel(); };
 
-            statusLabel.Text = "準備就緒";
+            statusLabel.Text = L10n.T("準備就緒");
             statusLabel.Location = new Point(24, 165);
             statusLabel.Size = new Size(802, 24);
             statusLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -90,11 +90,11 @@ namespace LanDeviceScanner
             devices.FullRowSelect = true;
             devices.GridLines = true;
             devices.HideSelection = false;
-            devices.Columns.Add("IP 位址", 125);
-            devices.Columns.Add("裝置名稱", 225);
-            devices.Columns.Add("裝置類型（推測）", 175);
-            devices.Columns.Add("MAC 位址", 175);
-            devices.Columns.Add("回應", 75);
+            devices.Columns.Add(L10n.T("IP 位址"), 125);
+            devices.Columns.Add(L10n.T("裝置名稱"), 225);
+            devices.Columns.Add(L10n.T("裝置類型（推測）"), 175);
+            devices.Columns.Add(L10n.T("MAC 位址"), 175);
+            devices.Columns.Add(L10n.T("回應"), 75);
 
             Controls.AddRange(new Control[] { title, subtitle, addressLabel, addressBox, refreshButton, scanButton, stopButton, statusLabel, progress, devices });
             Shown += delegate { LoadAddresses(); };
@@ -105,8 +105,8 @@ namespace LanDeviceScanner
             addressBox.Items.Clear();
             foreach (LocalAddress address in GetLocalAddresses()) addressBox.Items.Add(address);
             if (addressBox.Items.Count == 1) addressBox.SelectedIndex = 0;
-            statusLabel.Text = addressBox.Items.Count == 0 ? "找不到可用的私人 IPv4 網路介面。" :
-                addressBox.Items.Count == 1 ? "已找到本機 IP，可開始搜尋。" : "找到多個本機 IP，請先選擇要掃描的網路。";
+            statusLabel.Text = addressBox.Items.Count == 0 ? L10n.T("找不到可用的私人 IPv4 網路介面。") :
+                addressBox.Items.Count == 1 ? L10n.T("已找到本機 IP，可開始搜尋。") : L10n.T("找到多個本機 IP，請先選擇要掃描的網路。");
             scanButton.Enabled = addressBox.Items.Count > 0;
         }
 
@@ -130,7 +130,7 @@ namespace LanDeviceScanner
             var selected = addressBox.SelectedItem as LocalAddress;
             if (selected == null)
             {
-                MessageBox.Show(this, "請先選擇一個本機 IPv4 位址。", "選擇網路", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, L10n.T("請先選擇一個本機 IPv4 位址。"), L10n.T("選擇網路"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 addressBox.DroppedDown = true;
                 return;
             }
@@ -141,7 +141,7 @@ namespace LanDeviceScanner
             progress.Value = 0;
             byte[] bytes = selected.Address.GetAddressBytes();
             string prefix = bytes[0] + "." + bytes[1] + "." + bytes[2] + ".";
-            statusLabel.Text = "正在搜尋 " + prefix + "1 – " + prefix + "254…";
+            statusLabel.Text = L10n.T("正在搜尋 ") + prefix + "1 – " + prefix + "254…";
 
             var found = new ConcurrentBag<DeviceInfo>();
             int completed = 0;
@@ -163,7 +163,7 @@ namespace LanDeviceScanner
                     {
                         gate.Release();
                         int done = Interlocked.Increment(ref completed);
-                        BeginInvoke((Action)(() => { progress.Value = Math.Min(254, done); statusLabel.Text = "搜尋中… " + done + "/254，已找到 " + found.Count + " 個裝置"; }));
+                        BeginInvoke((Action)(() => { progress.Value = Math.Min(254, done); statusLabel.Text = L10n.T("搜尋中… ") + done + L10n.T("/254，已找到 ") + found.Count + L10n.T(" 個裝置"); }));
                     }
                 }, cancellation.Token));
             }
@@ -173,8 +173,8 @@ namespace LanDeviceScanner
             foreach (DeviceInfo info in ordered) AddDevice(info);
             bool stopped = cancellation.IsCancellationRequested;
             statusLabel.Text = stopped
-                ? "搜尋已停止；已列出目前找到的 " + ordered.Count + " 個裝置。"
-                : "搜尋完成：已掃描 " + prefix + "1 ～ " + prefix + "254，共找到 " + ordered.Count + " 個裝置；未列出的 IP 沒有回應。";
+                ? L10n.T("搜尋已停止；已列出目前找到的 ") + ordered.Count + L10n.T(" 個裝置。")
+                : L10n.T("搜尋完成：已掃描 ") + prefix + "1 ～ " + prefix + L10n.T("254，共找到 ") + ordered.Count + L10n.T(" 個裝置；未列出的 IP 沒有回應。");
             SetBusy(false);
         }
 
@@ -201,7 +201,7 @@ namespace LanDeviceScanner
             if (elapsed < 0 && String.IsNullOrEmpty(mac)) return null;
             string name = await ResolveName(address);
             string type = GuessType(name, address, localAddress);
-            if (type == "無法判斷") type = await GuessTypeFromServices(address, token);
+            if (type == L10n.T("無法判斷")) type = await GuessTypeFromServices(address, token);
             return new DeviceInfo { Address = address, Name = name, Type = type, Mac = String.IsNullOrEmpty(mac) ? "—" : mac, Response = elapsed < 0 ? "ARP" : elapsed + " ms" };
         }
 
@@ -220,25 +220,25 @@ namespace LanDeviceScanner
         private static string GuessType(string name, IPAddress address, IPAddress local)
         {
             string n = (name ?? "").ToLowerInvariant();
-            if (address.Equals(local)) return "這台電腦";
-            if (n.Contains("iphone") || n.Contains("ipad") || n.Contains("apple")) return "蘋果行動裝置";
-            if (n.Contains("android") || n.Contains("galaxy") || n.Contains("pixel") || n.Contains("xiaomi") || n.Contains("oppo") || n.Contains("vivo")) return "Android 裝置";
-            if (n.Contains("tv") || n.Contains("chromecast") || n.Contains("appletv") || n.Contains("roku") || n.Contains("shield")) return "電視／機上盒";
-            if (n.Contains("printer") || n.Contains("epson") || n.Contains("brother") || n.Contains("canon") || n.Contains("hp")) return "印表機";
-            if (n.Contains("router") || n.Contains("gateway") || n.Contains("asus") || n.Contains("tplink")) return "路由器／網路設備";
-            if (n != "—" && (n.Contains("desktop") || n.Contains("laptop") || n.Contains("pc-") || n.Contains("macbook") || n.Contains("imac"))) return "電腦";
-            return "無法判斷";
+            if (address.Equals(local)) return L10n.T("這台電腦");
+            if (n.Contains("iphone") || n.Contains("ipad") || n.Contains("apple")) return L10n.T("蘋果行動裝置");
+            if (n.Contains("android") || n.Contains("galaxy") || n.Contains("pixel") || n.Contains("xiaomi") || n.Contains("oppo") || n.Contains("vivo")) return L10n.T("Android 裝置");
+            if (n.Contains("tv") || n.Contains("chromecast") || n.Contains("appletv") || n.Contains("roku") || n.Contains("shield")) return L10n.T("電視／機上盒");
+            if (n.Contains("printer") || n.Contains("epson") || n.Contains("brother") || n.Contains("canon") || n.Contains("hp")) return L10n.T("印表機");
+            if (n.Contains("router") || n.Contains("gateway") || n.Contains("asus") || n.Contains("tplink")) return L10n.T("路由器／網路設備");
+            if (n != "—" && (n.Contains("desktop") || n.Contains("laptop") || n.Contains("pc-") || n.Contains("macbook") || n.Contains("imac"))) return L10n.T("電腦");
+            return L10n.T("無法判斷");
         }
 
         private static async Task<string> GuessTypeFromServices(IPAddress address, CancellationToken token)
         {
-            if (await PortOpen(address, 9100, token)) return "印表機（推測）";
-            if (await PortOpen(address, 62078, token)) return "蘋果行動裝置（推測）";
-            if (await PortOpen(address, 5555, token)) return "Android 裝置（推測）";
-            if (await PortOpen(address, 8008, token) || await PortOpen(address, 8009, token)) return "電視／機上盒（推測）";
-            if (await PortOpen(address, 3389, token) || await PortOpen(address, 445, token)) return "電腦（推測）";
-            if (await PortOpen(address, 53, token)) return "路由器／網路設備（推測）";
-            return "無法判斷";
+            if (await PortOpen(address, 9100, token)) return L10n.T("印表機（推測）");
+            if (await PortOpen(address, 62078, token)) return L10n.T("蘋果行動裝置（推測）");
+            if (await PortOpen(address, 5555, token)) return L10n.T("Android 裝置（推測）");
+            if (await PortOpen(address, 8008, token) || await PortOpen(address, 8009, token)) return L10n.T("電視／機上盒（推測）");
+            if (await PortOpen(address, 3389, token) || await PortOpen(address, 445, token)) return L10n.T("電腦（推測）");
+            if (await PortOpen(address, 53, token)) return L10n.T("路由器／網路設備（推測）");
+            return L10n.T("無法判斷");
         }
 
         private static async Task<bool> PortOpen(IPAddress address, int port, CancellationToken token)
@@ -280,7 +280,7 @@ namespace LanDeviceScanner
             item.SubItems.Add(info.Type);
             item.SubItems.Add(info.Mac);
             item.SubItems.Add(info.Response);
-            if (info.Type == "這台電腦") item.BackColor = Color.FromArgb(219, 234, 254);
+            if (info.Type == L10n.T("這台電腦")) item.BackColor = Color.FromArgb(219, 234, 254);
             devices.Items.Add(item);
         }
 
@@ -290,7 +290,7 @@ namespace LanDeviceScanner
             refreshButton.Enabled = !busy;
             scanButton.Enabled = !busy;
             stopButton.Enabled = busy;
-            scanButton.Text = busy ? "搜尋中…" : "開始搜尋";
+            scanButton.Text = busy ? L10n.T("搜尋中…") : L10n.T("開始搜尋");
         }
 
         private static bool IsPrivate(IPAddress address)

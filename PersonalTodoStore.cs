@@ -45,7 +45,7 @@ internal sealed class TodoStore : IDisposable
                 Execute("BEGIN;" + Schema + "PRAGMA application_id = " + ApplicationId + "; PRAGMA user_version = 1; COMMIT;");
             if (Scalar("PRAGMA application_id") != ApplicationId.ToString(CultureInfo.InvariantCulture)
                 || Scalar("PRAGMA user_version") != "1")
-                throw new InvalidDataException("無法使用這份待辦資料庫。");
+                throw new InvalidDataException(L10n.T("無法使用這份待辦資料庫。"));
         }
         catch { Dispose(); throw; }
     }
@@ -66,7 +66,7 @@ internal sealed class TodoStore : IDisposable
     public static string Value(string text)
     {
         if (text == null) return "NULL";
-        if (text.IndexOf('\0') >= 0) throw new ArgumentException("欄位包含不支援的字元。");
+        if (text.IndexOf('\0') >= 0) throw new ArgumentException(L10n.T("欄位包含不支援的字元。"));
         return "'" + text.Replace("'", "''") + "'";
     }
 
@@ -95,7 +95,7 @@ internal sealed class TodoStore : IDisposable
     public void Export(string file)
     {
         if (String.Equals(Path.GetFullPath(file), path, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("請選擇其他位置儲存備份。");
+            throw new InvalidOperationException(L10n.T("請選擇其他位置儲存備份。"));
         var staging = Path.Combine(Path.GetDirectoryName(file), Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
@@ -109,7 +109,7 @@ internal sealed class TodoStore : IDisposable
     public void Restore(string file)
     {
         if (String.Equals(Path.GetFullPath(file), path, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("請選擇已匯出的備份檔。");
+            throw new InvalidOperationException(L10n.T("請選擇已匯出的備份檔。"));
         using (var incoming = new TodoStore(file, true))
         {
             var expected = Query(SchemaQuery);
@@ -117,15 +117,15 @@ internal sealed class TodoStore : IDisposable
             if (incoming.Scalar("PRAGMA application_id") != ApplicationId.ToString(CultureInfo.InvariantCulture)
                 || incoming.Scalar("PRAGMA user_version") != "1"
                 || supplied.Count != expected.Count)
-                throw new InvalidDataException("請選擇這個待辦工具匯出的備份檔。");
+                throw new InvalidDataException(L10n.T("請選擇這個待辦工具匯出的備份檔。"));
             for (int i = 0; i < expected.Count; i++)
             {
                 for (int j = 0; j < expected[i].Length; j++)
                     if (expected[i][j] != supplied[i][j])
-                        throw new InvalidDataException("備份的資料表格式不符。");
+                        throw new InvalidDataException(L10n.T("備份的資料表格式不符。"));
             }
             if (incoming.Scalar("PRAGMA integrity_check") != "ok" || incoming.Query("PRAGMA foreign_key_check").Count != 0)
-                throw new InvalidDataException("備份檔未通過完整性檢查。");
+                throw new InvalidDataException(L10n.T("備份檔未通過完整性檢查。"));
             string recovery = "before-restore-" + Day(DateTime.Today) + "-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".sqlite";
             Export(Path.Combine(Path.GetDirectoryName(path), recovery));
             incoming.CopyTo(this);
@@ -148,7 +148,7 @@ internal sealed class TodoStore : IDisposable
     private void Check(int result)
     {
         if (result != 0)
-            throw new IOException(db == IntPtr.Zero ? "無法開啟 SQLite 資料庫。" : Decode(sqlite3_errmsg(db)));
+            throw new IOException(db == IntPtr.Zero ? L10n.T("無法開啟 SQLite 資料庫。") : Decode(sqlite3_errmsg(db)));
     }
 
     private static byte[] Utf8(string value) { return Encoding.UTF8.GetBytes(value + "\0"); }

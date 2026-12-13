@@ -24,6 +24,6 @@ $compilerArgs = @(
     $source
     $window
 )
-& $compiler @compilerArgs
+& $compiler @compilerArgs "/resource:$(Join-Path $PSScriptRoot 'Localization\Messages.tsv'),Messages.tsv" (Join-Path $PSScriptRoot 'Localization\LanguageManager.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 Write-Host 'Build complete: release/Check-IIS.exe' -ForegroundColor Green

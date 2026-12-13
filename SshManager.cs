@@ -121,9 +121,9 @@ namespace SshManager
             BackColor = Color.FromArgb(20, 24, 30);
             Dock = DockStyle.Fill;
             var top = new Panel { Dock = DockStyle.Top, Height = 35, BackColor = Color.FromArgb(35, 42, 52) };
-            state.AutoSize = true; state.ForeColor = Color.Gainsboro; state.Location = new Point(10, 9); state.Text = "準備連線";
-            reconnect.Text = "重新連線"; reconnect.Size = new Size(78, 26); reconnect.Location = new Point(260, 4); reconnect.Click += delegate { Connect(); };
-            disconnect.Text = "中斷"; disconnect.Size = new Size(60, 26); disconnect.Location = new Point(344, 4); disconnect.Click += delegate { Disconnect(); };
+            state.AutoSize = true; state.ForeColor = Color.Gainsboro; state.Location = new Point(10, 9); state.Text = L10n.T("準備連線");
+            reconnect.Text = L10n.T("重新連線"); reconnect.Size = new Size(78, 26); reconnect.Location = new Point(260, 4); reconnect.Click += delegate { Connect(); };
+            disconnect.Text = L10n.T("中斷"); disconnect.Size = new Size(60, 26); disconnect.Location = new Point(344, 4); disconnect.Click += delegate { Disconnect(); };
             foreach (var button in new Button[] { reconnect, disconnect })
             {
                 button.UseVisualStyleBackColor = false;
@@ -158,8 +158,8 @@ namespace SshManager
         public void Connect()
         {
             Disconnect();
-            Append("\r\n--- 正在連線至 " + profile.Host + ":" + profile.Port + " ---\r\n");
-            state.Text = "連線中：" + profile.Host + ":" + profile.Port;
+            Append(L10n.T("\r\n--- 正在連線至 ") + profile.Host + ":" + profile.Port + " ---\r\n");
+            state.Text = L10n.T("連線中：") + profile.Host + ":" + profile.Port;
             Task.Factory.StartNew(ConnectWorker);
         }
 
@@ -171,7 +171,7 @@ namespace SshManager
                 string secret = ProfileStore.Decrypt(profile.EncryptedSecret);
                 if (profile.AuthType == "key")
                 {
-                    if (!File.Exists(profile.KeyPath)) throw new FileNotFoundException("找不到私鑰檔", profile.KeyPath);
+                    if (!File.Exists(profile.KeyPath)) throw new FileNotFoundException(L10n.T("找不到私鑰檔"), profile.KeyPath);
                     var key = String.IsNullOrEmpty(secret) ? new PrivateKeyFile(profile.KeyPath) : new PrivateKeyFile(profile.KeyPath, secret);
                     auth = new PrivateKeyAuthenticationMethod(profile.UserName, key);
                 }
@@ -193,11 +193,11 @@ namespace SshManager
                 if (IsDisposed) { newShell.Dispose(); newClient.Dispose(); return; }
                 BeginInvoke((Action)delegate
                 {
-                    client = newClient; shell = newShell; state.Text = "已連線：" + profile.Host + ":" + profile.Port; Append("--- 已連線 ---\r\n");
+                    client = newClient; shell = newShell; state.Text = L10n.T("已連線：") + profile.Host + ":" + profile.Port; Append(L10n.T("--- 已連線 ---\r\n"));
                     readerCancellation = new CancellationTokenSource(); Task.Factory.StartNew(() => ReadWorker(readerCancellation.Token)); command.Focus();
                 });
             }
-            catch (Exception ex) { if (!IsDisposed) BeginInvoke((Action)delegate { state.Text = "連線失敗"; Append("連線失敗：" + ex.Message + "\r\n"); }); }
+            catch (Exception ex) { if (!IsDisposed) BeginInvoke((Action)delegate { state.Text = L10n.T("連線失敗"); Append(L10n.T("連線失敗：") + ex.Message + "\r\n"); }); }
         }
 
         private void ReadWorker(CancellationToken cancellation)
@@ -211,13 +211,13 @@ namespace SshManager
                     if (count > 0) Append(Encoding.UTF8.GetString(buffer, 0, count));
                 }
             }
-            catch (Exception ex) { if (!cancellation.IsCancellationRequested) Append("\r\n連線已中斷：" + ex.Message + "\r\n"); }
+            catch (Exception ex) { if (!cancellation.IsCancellationRequested) Append(L10n.T("\r\n連線已中斷：") + ex.Message + "\r\n"); }
         }
 
         private void Send(string text)
         {
-            try { if (shell != null && client != null && client.IsConnected) shell.Write(text); else Append("尚未連線。\r\n"); }
-            catch (Exception ex) { Append("傳送失敗：" + ex.Message + "\r\n"); }
+            try { if (shell != null && client != null && client.IsConnected) shell.Write(text); else Append(L10n.T("尚未連線。\r\n")); }
+            catch (Exception ex) { Append(L10n.T("傳送失敗：") + ex.Message + "\r\n"); }
         }
         private void Append(string text)
         {
@@ -241,7 +241,7 @@ namespace SshManager
         {
             try { if (readerCancellation != null) readerCancellation.Cancel(); if (shell != null) shell.Dispose(); if (client != null) { if (client.IsConnected) client.Disconnect(); client.Dispose(); } }
             catch { }
-            finally { shell = null; client = null; if (!IsDisposed) state.Text = "已中斷"; }
+            finally { shell = null; client = null; if (!IsDisposed) state.Text = L10n.T("已中斷"); }
         }
         protected override void Dispose(bool disposing) { if (disposing) Disconnect(); base.Dispose(disposing); }
     }
@@ -258,23 +258,23 @@ namespace SshManager
         public MainForm()
         {
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-            Text = "SSH 站台管理器"; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(1100, 720); MinimumSize = new Size(800, 540); Font = new Font("Microsoft JhengHei UI", 9F); BackColor = Color.FromArgb(246, 248, 251);
+            Text = L10n.T("SSH 站台管理器"); StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(1100, 720); MinimumSize = new Size(800, 540); Font = new Font("Microsoft JhengHei UI", 9F); BackColor = Color.FromArgb(246, 248, 251);
             var header = new Panel { Dock = DockStyle.Top, Height = 105, BackColor = Color.White };
-            var title = new Label { Text = "SSH 站台管理器", Font = new Font("Microsoft JhengHei UI", 16F, FontStyle.Bold), AutoSize = true, Location = new Point(18, 15), ForeColor = Color.FromArgb(28, 38, 55) };
-            var add = MakeButton("+ 新增站台", 640); add.Click += delegate { EditProfile(null); };
-            var edit = MakeButton("編輯", 745); edit.Click += delegate { EditProfile(SelectedProfile()); };
-            var delete = MakeButton("刪除", 820); delete.Click += DeleteProfile;
-            splitButton = MakeButton("並排檢視", 895); splitButton.Width = 90; splitButton.Click += ToggleSplit;
-            var connect = MakeButton("連線", 0); connect.Click += delegate { OpenSelected(); };
+            var title = new Label { Text = L10n.T("SSH 站台管理器"), Font = new Font("Microsoft JhengHei UI", 16F, FontStyle.Bold), AutoSize = true, Location = new Point(18, 15), ForeColor = Color.FromArgb(28, 38, 55) };
+            var add = MakeButton(L10n.T("+ 新增站台"), 640); add.Click += delegate { EditProfile(null); };
+            var edit = MakeButton(L10n.T("編輯"), 745); edit.Click += delegate { EditProfile(SelectedProfile()); };
+            var delete = MakeButton(L10n.T("刪除"), 820); delete.Click += DeleteProfile;
+            splitButton = MakeButton(L10n.T("並排檢視"), 895); splitButton.Width = 90; splitButton.Click += ToggleSplit;
+            var connect = MakeButton(L10n.T("連線"), 0); connect.Click += delegate { OpenSelected(); };
             var toolbar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 45, Padding = new Padding(12, 3, 0, 3), WrapContents = false };
             toolbar.Controls.AddRange(new Control[] { add, edit, delete, connect, splitButton });
             header.Controls.Add(title); header.Controls.Add(toolbar);
             split.Size = new Size(1100, 615); split.Dock = DockStyle.Fill; split.FixedPanel = FixedPanel.Panel1; split.SplitterDistance = 260; split.Panel1MinSize = 180; split.Panel2MinSize = 300;
             var left = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12), BackColor = Color.FromArgb(238, 242, 247) };
-            var label = new Label { Text = "已儲存站台", Dock = DockStyle.Top, Height = 26, Font = new Font(Font, FontStyle.Bold) };
-            search.Dock = DockStyle.Top; search.TextChanged += delegate { RefreshSites(); }; search.PlaceholderText("搜尋站台、IP 或帳號");
+            var label = new Label { Text = L10n.T("已儲存站台"), Dock = DockStyle.Top, Height = 26, Font = new Font(Font, FontStyle.Bold) };
+            search.Dock = DockStyle.Top; search.TextChanged += delegate { RefreshSites(); }; search.PlaceholderText(L10n.T("搜尋站台、IP 或帳號"));
             siteList.Dock = DockStyle.Fill; siteList.DoubleClick += delegate { OpenSelected(); };
-            var hint = new Label { Text = "先新增站台，再選取並按「連線」。", Dock = DockStyle.Bottom, Height = 45 };
+            var hint = new Label { Text = L10n.T("先新增站台，再選取並按「連線」。"), Dock = DockStyle.Bottom, Height = 45 };
             left.Controls.Add(siteList); left.Controls.Add(search); left.Controls.Add(label); left.Controls.Add(hint); split.Panel1.Controls.Add(left);
             tabs.Dock = DockStyle.Fill; tabs.Padding = new Point(14, 4); split.Panel2.Controls.Add(tabs);
             Controls.Add(split); Controls.Add(header); RefreshSites();
@@ -291,7 +291,7 @@ namespace SshManager
         private void DeleteProfile(object sender, EventArgs e)
         {
             var profile = SelectedProfile(); if (profile == null) return;
-            if (MessageBox.Show("確定刪除「" + profile.Name + "」？", "刪除站台", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            if (MessageBox.Show(L10n.T("確定刪除「") + profile.Name + "」？", L10n.T("刪除站台"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             profiles.Remove(profile); ProfileStore.Save(profiles); RefreshSites();
         }
         private void OpenSelected()
@@ -303,8 +303,8 @@ namespace SshManager
         private void ToggleSplit(object sender, EventArgs e)
         {
             var pages = tabs.TabPages.Cast<TabPage>().Where(p => p.Controls.OfType<TerminalView>().Any()).Take(2).ToList();
-            if (pages.Count < 2) { MessageBox.Show("請先開啟至少兩台 SSH 連線，再使用並排檢視。", "SSH 站台管理器", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-            var pair = new Form { Text = "並排檢視：" + pages[0].Tag + " / " + pages[1].Tag, StartPosition = FormStartPosition.CenterParent, Size = new Size(1200, 700) };
+            if (pages.Count < 2) { MessageBox.Show(L10n.T("請先開啟至少兩台 SSH 連線，再使用並排檢視。"), L10n.T("SSH 站台管理器"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            var pair = new Form { Text = L10n.T("並排檢視：") + pages[0].Tag + " / " + pages[1].Tag, StartPosition = FormStartPosition.CenterParent, Size = new Size(1200, 700) };
             var layout = new SplitContainer { Dock = DockStyle.Fill, SplitterDistance = 590 };
             var first = pages[0].Controls.OfType<TerminalView>().First(); var second = pages[1].Controls.OfType<TerminalView>().First();
             pages[0].Controls.Remove(first); pages[1].Controls.Remove(second); layout.Panel1.Controls.Add(first); layout.Panel2.Controls.Add(second); pair.Controls.Add(layout);
@@ -328,18 +328,18 @@ namespace SshManager
         private readonly SiteProfile original;
         public ProfileDialog(SiteProfile profile)
         {
-            original = profile; Profile = Clone(profile ?? new SiteProfile()); Text = profile == null ? "新增 SSH 站台" : "編輯 SSH 站台"; StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(465, 410); Font = new Font("Microsoft JhengHei UI", 9F); FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false;
-            AddField("站台名稱", name, 20, 20); AddField("IP 位址或網域", host, 20, 76); AddField("使用者名稱", user, 20, 132); AddField("Port", port, 20, 188); port.Minimum = 1; port.Maximum = 65535;
-            password.Text = "密碼"; password.AutoSize = true; password.Location = new Point(20, 242); password.CheckedChanged += delegate { UpdateAuthUi(); }; keyAuth.Text = "私鑰檔"; keyAuth.AutoSize = true; keyAuth.Location = new Point(145, 242); keyAuth.CheckedChanged += delegate { UpdateAuthUi(); };
-            AddField("密碼／私鑰密碼", secret, 20, 270); secret.UseSystemPasswordChar = true; AddField("私鑰檔案", key, 20, 326);
+            original = profile; Profile = Clone(profile ?? new SiteProfile()); Text = profile == null ? L10n.T("新增 SSH 站台") : L10n.T("編輯 SSH 站台"); StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(465, 410); Font = new Font("Microsoft JhengHei UI", 9F); FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false;
+            AddField(L10n.T("站台名稱"), name, 20, 20); AddField(L10n.T("IP 位址或網域"), host, 20, 76); AddField(L10n.T("使用者名稱"), user, 20, 132); AddField("Port", port, 20, 188); port.Minimum = 1; port.Maximum = 65535;
+            password.Text = L10n.T("密碼"); password.AutoSize = true; password.Location = new Point(20, 242); password.CheckedChanged += delegate { UpdateAuthUi(); }; keyAuth.Text = L10n.T("私鑰檔"); keyAuth.AutoSize = true; keyAuth.Location = new Point(145, 242); keyAuth.CheckedChanged += delegate { UpdateAuthUi(); };
+            AddField(L10n.T("密碼／私鑰密碼"), secret, 20, 270); secret.UseSystemPasswordChar = true; AddField(L10n.T("私鑰檔案"), key, 20, 326);
             key.Width = 200;
-            browseKey.Text = "瀏覽…"; browseKey.Location = new Point(375, 320); browseKey.Size = new Size(75, 27);
+            browseKey.Text = L10n.T("瀏覽…"); browseKey.Location = new Point(375, 320); browseKey.Size = new Size(75, 27);
             browseKey.Click += delegate
             {
                 using (var picker = new OpenFileDialog())
                 {
-                    picker.Title = "選取 SSH 私鑰檔案";
-                    picker.Filter = "所有檔案 (*.*)|*.*";
+                    picker.Title = L10n.T("選取 SSH 私鑰檔案");
+                    picker.Filter = L10n.T("所有檔案 (*.*)|*.*");
                     picker.CheckFileExists = true;
                     picker.Multiselect = false;
                     picker.RestoreDirectory = true;
@@ -348,8 +348,8 @@ namespace SshManager
                 }
             };
             Controls.Add(browseKey);
-            var save = new Button { Text = "儲存", DialogResult = DialogResult.OK, Location = new Point(285, 370), Width = 75 }; save.Click += Save;
-            var cancel = new Button { Text = "取消", DialogResult = DialogResult.Cancel, Location = new Point(370, 370), Width = 75 }; Controls.AddRange(new Control[] { password, keyAuth, save, cancel }); AcceptButton = save; CancelButton = cancel;
+            var save = new Button { Text = L10n.T("儲存"), DialogResult = DialogResult.OK, Location = new Point(285, 370), Width = 75 }; save.Click += Save;
+            var cancel = new Button { Text = L10n.T("取消"), DialogResult = DialogResult.Cancel, Location = new Point(370, 370), Width = 75 }; Controls.AddRange(new Control[] { password, keyAuth, save, cancel }); AcceptButton = save; CancelButton = cancel;
             name.Text = Profile.Name; host.Text = Profile.Host; user.Text = Profile.UserName; port.Value = Profile.Port; key.Text = Profile.KeyPath; password.Checked = Profile.AuthType != "key"; keyAuth.Checked = Profile.AuthType == "key"; try { secret.Text = ProfileStore.Decrypt(Profile.EncryptedSecret); } catch { }
             UpdateAuthUi();
         }
@@ -357,8 +357,8 @@ namespace SshManager
         private void UpdateAuthUi() { key.Enabled = keyAuth.Checked; browseKey.Enabled = keyAuth.Checked; }
         private void Save(object sender, EventArgs e)
         {
-            if (String.IsNullOrWhiteSpace(name.Text) || String.IsNullOrWhiteSpace(host.Text) || String.IsNullOrWhiteSpace(user.Text)) { MessageBox.Show("請填寫站台名稱、IP／網域與使用者名稱。", "資料不完整", MessageBoxButtons.OK, MessageBoxIcon.Warning); DialogResult = DialogResult.None; return; }
-            if (keyAuth.Checked && !File.Exists(key.Text)) { MessageBox.Show("請指定存在的私鑰檔。", "資料不完整", MessageBoxButtons.OK, MessageBoxIcon.Warning); DialogResult = DialogResult.None; return; }
+            if (String.IsNullOrWhiteSpace(name.Text) || String.IsNullOrWhiteSpace(host.Text) || String.IsNullOrWhiteSpace(user.Text)) { MessageBox.Show(L10n.T("請填寫站台名稱、IP／網域與使用者名稱。"), L10n.T("資料不完整"), MessageBoxButtons.OK, MessageBoxIcon.Warning); DialogResult = DialogResult.None; return; }
+            if (keyAuth.Checked && !File.Exists(key.Text)) { MessageBox.Show(L10n.T("請指定存在的私鑰檔。"), L10n.T("資料不完整"), MessageBoxButtons.OK, MessageBoxIcon.Warning); DialogResult = DialogResult.None; return; }
             Profile.Name = name.Text.Trim(); Profile.Host = host.Text.Trim(); Profile.UserName = user.Text.Trim(); Profile.Port = (int)port.Value; Profile.AuthType = keyAuth.Checked ? "key" : "password"; Profile.KeyPath = key.Text.Trim(); Profile.EncryptedSecret = ProfileStore.Encrypt(secret.Text);
         }
         private static SiteProfile Clone(SiteProfile p) { return new SiteProfile { Id = p.Id, Name = p.Name, Host = p.Host, Port = p.Port, UserName = p.UserName, AuthType = p.AuthType, EncryptedSecret = p.EncryptedSecret, KeyPath = p.KeyPath, Note = p.Note, HostKeyFingerprint = p.HostKeyFingerprint }; }

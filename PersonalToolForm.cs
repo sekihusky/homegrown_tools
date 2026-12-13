@@ -61,8 +61,8 @@ internal class PersonalToolForm : Form
         try
         {
             Clipboard.SetText(value);
-            Status.Text = "已複製到剪貼簿。";
+            Status.Text = L10n.T("已複製到剪貼簿。");
         }
-        catch (ExternalException) { Status.Text = "剪貼簿忙碌中，請再試一次。"; }
+        catch (ExternalException) { Status.Text = L10n.T("剪貼簿忙碌中，請再試一次。"); }
     }
 }

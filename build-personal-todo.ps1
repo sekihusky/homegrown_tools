@@ -8,9 +8,9 @@ if (-not $compiler) { throw 'Windows .NET Framework C# compiler was not found.' 
 
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 $output = Join-Path $OutputDirectory 'PersonalTodo.exe'
-& $compiler /nologo /target:winexe /optimize+ /platform:anycpu /codepage:65001 `
+& $compiler /nologo "/resource:$(Join-Path $PSScriptRoot 'Localization\Messages.tsv'),Messages.tsv" /target:winexe /optimize+ /platform:anycpu /codepage:65001 `
     /reference:System.Drawing.dll /reference:System.Windows.Forms.dll `
     "/win32icon:$(Join-Path $PSScriptRoot 'assets\icons\personal-todo.ico')" `
-    "/out:$output" (Join-Path $PSScriptRoot 'PersonalTodo.cs') (Join-Path $PSScriptRoot 'PersonalTodoStore.cs')
+    "/out:$output" (Join-Path $PSScriptRoot 'PersonalTodo.cs') (Join-Path $PSScriptRoot 'PersonalTodoStore.cs') (Join-Path $PSScriptRoot 'Localization\LanguageManager.cs')
 if ($LASTEXITCODE -ne 0) { throw "Build failed with exit code: $LASTEXITCODE" }
 Write-Host "Build complete: $output"

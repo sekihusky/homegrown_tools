@@ -21,7 +21,7 @@ internal static class PersonalTodo
         }
         catch (Exception error)
         {
-            MessageBox.Show(error.Message, "無法開啟個人待辦", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(error.Message, L10n.T("無法開啟個人待辦"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }
@@ -51,7 +51,7 @@ internal sealed class TodoWindow : Form
     public TodoWindow(TodoStore store)
     {
         this.store = store;
-        Text = "個人待辦";
+        Text = L10n.T("個人待辦");
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(900, 570);
         MinimumSize = new Size(740, 420);
@@ -69,9 +69,9 @@ internal sealed class TodoWindow : Form
         navigation.Dock = DockStyle.Fill;
         navigation.IntegralHeight = false;
         sidebar.Controls.Add(navigation, 0, 0);
-        sidebar.Controls.Add(MakeButton("建立清單", NewList), 0, 1);
-        sidebar.Controls.Add(MakeButton("匯出備份", Export), 0, 2);
-        sidebar.Controls.Add(MakeButton("還原備份", Restore), 0, 3);
+        sidebar.Controls.Add(MakeButton(L10n.T("建立清單"), NewList), 0, 1);
+        sidebar.Controls.Add(MakeButton(L10n.T("匯出備份"), Export), 0, 2);
+        sidebar.Controls.Add(MakeButton(L10n.T("還原備份"), Restore), 0, 3);
         layout.Controls.Add(sidebar, 0, 0);
 
         var main = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5 };
@@ -86,16 +86,16 @@ internal sealed class TodoWindow : Form
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         heading.Font = new Font(Font.FontFamily, 18, FontStyle.Bold);
         header.Controls.Add(heading, 0, 0);
-        header.Controls.Add(new Label { Text = "搜尋", AutoSize = true, Anchor = AnchorStyles.Left }, 1, 0);
-        search.AccessibleName = "搜尋名稱或備註";
+        header.Controls.Add(new Label { Text = L10n.T("搜尋"), AutoSize = true, Anchor = AnchorStyles.Left }, 1, 0);
+        search.AccessibleName = L10n.T("搜尋名稱或備註");
         header.Controls.Add(search, 2, 0);
         main.Controls.Add(header, 0, 0);
 
         var addBar = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2 };
         addBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         quick.Dock = DockStyle.Fill;
-        quick.AccessibleName = "新增待辦名稱";
-        var add = MakeButton("新增待辦", AddTask);
+        quick.AccessibleName = L10n.T("新增待辦名稱");
+        var add = MakeButton(L10n.T("新增待辦"), AddTask);
         addBar.Controls.Add(quick, 0, 0);
         addBar.Controls.Add(add, 1, 0);
         main.Controls.Add(addBar, 0, 1);
@@ -105,16 +105,16 @@ internal sealed class TodoWindow : Form
         tasks.FullRowSelect = true;
         tasks.MultiSelect = false;
         tasks.HideSelection = false;
-        tasks.Columns.Add("待辦事項", 280);
-        tasks.Columns.Add("狀態", 115);
-        tasks.Columns.Add("到期日", 110);
-        tasks.Columns.Add("清單", 110);
+        tasks.Columns.Add(L10n.T("待辦事項"), 280);
+        tasks.Columns.Add(L10n.T("狀態"), 115);
+        tasks.Columns.Add(L10n.T("到期日"), 110);
+        tasks.Columns.Add(L10n.T("清單"), 110);
         main.Controls.Add(tasks, 0, 2);
 
         var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
-        toggle = MakeButton("標為完成", Toggle);
-        plan = MakeButton("排進今天", Plan);
-        edit = MakeButton("編輯", EditTask);
+        toggle = MakeButton(L10n.T("標為完成"), Toggle);
+        plan = MakeButton(L10n.T("排進今天"), Plan);
+        edit = MakeButton(L10n.T("編輯"), EditTask);
         actions.Controls.AddRange(new Control[] { toggle, plan, edit });
         main.Controls.Add(actions, 0, 3);
         status.ForeColor = Color.DimGray;
@@ -155,7 +155,7 @@ internal sealed class TodoWindow : Form
         try { action(); }
         catch (Exception error)
         {
-            MessageBox.Show(this, error.Message, "個人待辦", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, error.Message, L10n.T("個人待辦"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -170,8 +170,8 @@ internal sealed class TodoWindow : Form
             navigation.Items.Clear();
             navigation.Items.AddRange(new object[]
             {
-                new View("today", "今天"), new View("inbox", "收件匣"),
-                new View("upcoming", "即將到期"), new View("all", "所有待辦"), new View("done", "已完成")
+                new View("today", L10n.T("今天")), new View("inbox", L10n.T("收件匣")),
+                new View("upcoming", L10n.T("即將到期")), new View("all", L10n.T("所有待辦")), new View("done", L10n.T("已完成"))
             });
             foreach (var row in store.Query("SELECT id, name FROM lists ORDER BY name"))
                 navigation.Items.Add(new View(row[0], row[1]));
@@ -197,7 +197,7 @@ internal sealed class TodoWindow : Form
         string day = TodoStore.Value(displayedDay);
         string filter = view.Key == "done" ? "completed IS NOT NULL" : "completed IS NULL";
         string term = search.Text.Trim();
-        heading.Text = term.Length == 0 ? view.Name : "搜尋結果";
+        heading.Text = term.Length == 0 ? view.Name : L10n.T("搜尋結果");
         if (term.Length != 0)
         {
             string literal = TodoStore.Value(term);
@@ -226,15 +226,15 @@ internal sealed class TodoWindow : Form
             tasks.Items.Clear();
             foreach (var row in rows)
             {
-                string state = row[6] != null ? "已完成"
-                    : row[4] == displayedDay ? "今天到期"
-                    : row[4] != null && String.CompareOrdinal(row[4], displayedDay) < 0 ? "逾期"
-                    : row[5] == displayedDay ? "今天安排" : "";
-                tasks.Items.Add(new ListViewItem(new[] { row[1], state, row[4] ?? "", row[7] ?? "收件匣" }) { Tag = row });
+                string state = row[6] != null ? L10n.T("已完成")
+                    : row[4] == displayedDay ? L10n.T("今天到期")
+                    : row[4] != null && String.CompareOrdinal(row[4], displayedDay) < 0 ? L10n.T("逾期")
+                    : row[5] == displayedDay ? L10n.T("今天安排") : "";
+                tasks.Items.Add(new ListViewItem(new[] { row[1], state, row[4] ?? "", row[7] ?? L10n.T("收件匣") }) { Tag = row });
             }
         }
         finally { tasks.EndUpdate(); }
-        status.Text = rows.Count == 0 ? "沒有待辦。" : rows.Count + " 筆待辦";
+        status.Text = rows.Count == 0 ? L10n.T("沒有待辦。") : rows.Count + L10n.T(" 筆待辦");
         UpdateActions();
     }
 
@@ -243,8 +243,8 @@ internal sealed class TodoWindow : Form
         var row = Selected;
         toggle.Enabled = edit.Enabled = row != null;
         plan.Enabled = row != null && row[6] == null;
-        toggle.Text = row != null && row[6] != null ? "恢復待辦" : "標為完成";
-        plan.Text = row != null && row[5] == displayedDay ? "移出今天" : "排進今天";
+        toggle.Text = row != null && row[6] != null ? L10n.T("恢復待辦") : L10n.T("標為完成");
+        plan.Text = row != null && row[5] == displayedDay ? L10n.T("移出今天") : L10n.T("排進今天");
     }
 
     private void AddTask()
@@ -257,7 +257,7 @@ internal sealed class TodoWindow : Form
         store.Execute("INSERT INTO tasks(title,list_id) VALUES (" + TodoStore.Value(title) + "," + TodoStore.Value(list) + ")");
         quick.Clear();
         RefreshTasks();
-        if (list == null && key != "inbox" && key != "all") status.Text = "已新增到收件匣。";
+        if (list == null && key != "inbox" && key != "all") status.Text = L10n.T("已新增到收件匣。");
         quick.Focus();
     }
 
@@ -279,15 +279,15 @@ internal sealed class TodoWindow : Form
         store.Execute("UPDATE tasks SET planned=" + TodoStore.Value(remove ? null : today)
             + " WHERE completed IS NULL AND id=" + TodoStore.Value(row[0]));
         RefreshTasks();
-        status.Text = remove ? "已移出今天。到期日獨立保留。" : "已排進今天。";
+        status.Text = remove ? L10n.T("已移出今天。到期日獨立保留。") : L10n.T("已排進今天。");
     }
 
     private void NewList()
     {
-        using (var dialog = MakeDialog("建立清單", 125))
+        using (var dialog = MakeDialog(L10n.T("建立清單"), 125))
         {
             var name = new TextBox { MaxLength = 60 };
-            AddField(dialog, "名稱", name, 15);
+            AddField(dialog, L10n.T("名稱"), name, 15);
             AddDialogButtons(dialog);
             if (dialog.ShowDialog(this) != DialogResult.OK || name.Text.Trim().Length == 0) return;
             string literal = TodoStore.Value(name.Text.Trim());
@@ -300,12 +300,12 @@ internal sealed class TodoWindow : Form
     {
         var row = Selected;
         if (row == null) return;
-        using (var dialog = MakeDialog("編輯待辦", 290))
+        using (var dialog = MakeDialog(L10n.T("編輯待辦"), 290))
         {
             var title = new TextBox { Text = row[1], MaxLength = 200 };
             var notes = new TextBox { Text = row[2], Multiline = true, Height = 75, MaxLength = 4000, ScrollBars = ScrollBars.Vertical };
             var lists = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-            lists.Items.Add(new View(null, "收件匣"));
+            lists.Items.Add(new View(null, L10n.T("收件匣")));
             lists.SelectedIndex = 0;
             foreach (var item in store.Query("SELECT id, name FROM lists ORDER BY name"))
             {
@@ -313,10 +313,10 @@ internal sealed class TodoWindow : Form
                 if (item[0] == row[3]) lists.SelectedIndex = index;
             }
             var due = new TextBox { Text = row[4] ?? "", MaxLength = 10 };
-            AddField(dialog, "名稱", title, 15);
-            AddField(dialog, "備註", notes, 54);
-            AddField(dialog, "清單", lists, 145);
-            AddField(dialog, "到期日（YYYY-MM-DD）", due, 185);
+            AddField(dialog, L10n.T("名稱"), title, 15);
+            AddField(dialog, L10n.T("備註"), notes, 54);
+            AddField(dialog, L10n.T("清單"), lists, 145);
+            AddField(dialog, L10n.T("到期日（YYYY-MM-DD）"), due, 185);
             AddDialogButtons(dialog);
             while (dialog.ShowDialog(this) == DialogResult.OK)
             {
@@ -325,7 +325,7 @@ internal sealed class TodoWindow : Form
                 if (title.Text.Trim().Length == 0 ||
                     (deadline.Length != 0 && !DateTime.TryParseExact(deadline, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed)))
                 {
-                    MessageBox.Show(this, "請輸入名稱。到期日可留空，或填入 YYYY-MM-DD。", "編輯待辦");
+                    MessageBox.Show(this, L10n.T("請輸入名稱。到期日可留空，或填入 YYYY-MM-DD。"), L10n.T("編輯待辦"));
                     continue;
                 }
                 var list = (View)lists.SelectedItem;
@@ -358,8 +358,8 @@ internal sealed class TodoWindow : Form
 
     private static void AddDialogButtons(Form dialog)
     {
-        var confirm = new Button { Text = "儲存", DialogResult = DialogResult.OK, Location = new Point(284, dialog.ClientSize.Height - 45), AutoSize = true };
-        var cancel = new Button { Text = "取消", DialogResult = DialogResult.Cancel, Location = new Point(371, dialog.ClientSize.Height - 45), AutoSize = true };
+        var confirm = new Button { Text = L10n.T("儲存"), DialogResult = DialogResult.OK, Location = new Point(284, dialog.ClientSize.Height - 45), AutoSize = true };
+        var cancel = new Button { Text = L10n.T("取消"), DialogResult = DialogResult.Cancel, Location = new Point(371, dialog.ClientSize.Height - 45), AutoSize = true };
         dialog.AcceptButton = confirm;
         dialog.CancelButton = cancel;
         dialog.Controls.Add(confirm);
@@ -368,24 +368,24 @@ internal sealed class TodoWindow : Form
 
     private void Export()
     {
-        using (var dialog = new SaveFileDialog { Filter = "SQLite 備份 (*.sqlite)|*.sqlite", FileName = "personal-todo-" + TodoStore.Day(DateTime.Today) + ".sqlite" })
+        using (var dialog = new SaveFileDialog { Filter = L10n.T("SQLite 備份 (*.sqlite)|*.sqlite"), FileName = "personal-todo-" + TodoStore.Day(DateTime.Today) + ".sqlite" })
         {
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
             store.Export(dialog.FileName);
-            status.Text = "備份已匯出。";
+            status.Text = L10n.T("備份已匯出。");
         }
     }
 
     private void Restore()
     {
-        using (var dialog = new OpenFileDialog { Filter = "SQLite 備份 (*.sqlite)|*.sqlite" })
+        using (var dialog = new OpenFileDialog { Filter = L10n.T("SQLite 備份 (*.sqlite)|*.sqlite") })
         {
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
-            if (MessageBox.Show(this, "還原會覆蓋現有待辦，程式會先保留一份目前資料的備份。要繼續嗎？",
-                "還原備份", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            if (MessageBox.Show(this, L10n.T("還原會覆蓋現有待辦，程式會先保留一份目前資料的備份。要繼續嗎？"),
+                L10n.T("還原備份"), MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             store.Restore(dialog.FileName);
             RefreshNavigation("today");
-            status.Text = "已還原備份。";
+            status.Text = L10n.T("已還原備份。");
         }
     }
 }

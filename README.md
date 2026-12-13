@@ -1,8 +1,18 @@
 # Homegrown Tools
 
+繁體中文 · [简体中文](README.zh-CN.md) · [English](README.en-US.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
+
 這裡收錄自行開發的 Windows 小工具。每個工具都可獨立使用，詳細功能、使用方式與建置指令請見各自的 README。
 
 第一次使用時，可以先開啟 [工具總覽](release/ToolLauncher.exe)，瀏覽各工具的用途並直接啟動。詳見[使用說明](docs/tool-launcher/README.md)。
+
+## 介面語言
+
+工具總覽與 26 個工具預設跟隨 Windows 顯示語言，支援繁體中文、簡體中文、英文、日文和韓文。其他語言預設使用英文。日期及數值沿用 Windows 地區格式，技術輸出依來源顯示。
+
+從工具總覽上方的語言選單切換，總覽會重新開啟。已開啟的工具在下次啟動時套用。選擇「自動偵測」可恢復跟隨 Windows。偏好只儲存在 `%LOCALAPPDATA%\HomegrownTools\language.json`。介面和說明翻譯已內嵌，可離線使用。
+
+按 Ctrl+F 可搜尋工具，按 Esc 返回分類首頁。若只下載發行檔，請保留各工具所需的依賴檔案。
 
 ## 工具列表
 
@@ -83,4 +93,5 @@ powershell -ExecutionPolicy Bypass -File .\build-video-compressor.ps1
 3. 成品依「發行目錄規則」放在 `release/` 或其工具專屬資料夾，檔名應能直接辨識工具。
 4. 在本頁的「工具列表」新增一列，連結執行檔與個別文件，並在「分類」填入「開發工具」、「網站與網域」、「網路管理」、「系統維護」、「多媒體工具」或「個人應用」。工具總覽會在下次開啟時讀取這張表。
 5. 原始碼及建置腳本使用一致的工具名稱，避免新增後難以配對。
+6. 介面文字使用 `L10n.T("繁體中文原文")`。在 [Messages.tsv](Localization/Messages.tsv) 登記名稱、用途和介面字串，在 [Help.tsv](Localization/Help.tsv) 登記說明文字。保留格式參數，更新說明後也要重新建置工具總覽。資料庫值、檔名、通訊協定等請使用固定識別值。
 

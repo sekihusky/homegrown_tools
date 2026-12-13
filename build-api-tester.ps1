@@ -25,6 +25,6 @@ $compiler = @("$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe", "$env:
 if (-not $compiler) { throw 'Windows .NET Framework C# compiler was not found.' }
 $output = Join-Path $PSScriptRoot 'release\ApiTester.exe'
 New-Item -ItemType Directory -Force -Path (Split-Path $output) | Out-Null
-& $compiler /nologo /target:winexe /optimize+ /platform:anycpu /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll /reference:System.Security.dll "/win32icon:$iconPath" "/out:$output" (Join-Path $PSScriptRoot 'ApiTester.cs')
+& $compiler /nologo /codepage:65001 "/resource:$(Join-Path $PSScriptRoot 'Localization\Messages.tsv'),Messages.tsv" /target:winexe /optimize+ /platform:anycpu /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll /reference:System.Security.dll "/win32icon:$iconPath" "/out:$output" (Join-Path $PSScriptRoot 'ApiTester.cs') (Join-Path $PSScriptRoot 'Localization\LanguageManager.cs')
 if ($LASTEXITCODE -ne 0) { throw "Build failed: $LASTEXITCODE" }
 Write-Host "Build complete: $output"

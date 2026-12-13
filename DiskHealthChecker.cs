@@ -54,13 +54,14 @@ namespace DiskHealthChecker
                 {
                     try { process.Kill(); }
                     catch (InvalidOperationException) { }
-                    return "查詢逾時，請重新檢查。";
+                    return L10n.T("查詢逾時，請重新檢查。");
                 }
                 string report = (await output.ConfigureAwait(false)).TrimEnd();
+                report = System.Text.RegularExpressions.Regex.Replace(report, @"[一-鿿][一-鿿，。／：、（）]*", part => L10n.T(part.Value));
                 string error = (await errors.ConfigureAwait(false)).Trim();
                 if (process.ExitCode != 0)
-                    return report + (report.Length > 0 ? "\r\n\r\n" : "") + "查詢失敗。" + (error.Length > 0 ? "\r\n" + error : "");
-                return report.Length > 0 ? report : "Windows 未傳回查詢結果。";
+                    return report + (report.Length > 0 ? "\r\n\r\n" : "") + L10n.T("查詢失敗。") + (error.Length > 0 ? "\r\n" + error : "");
+                return report.Length > 0 ? report : L10n.T("Windows 未傳回查詢結果。");
             }
         }
     }
@@ -70,14 +71,14 @@ namespace DiskHealthChecker
         private readonly TabControl tabs = new TabControl { Dock = DockStyle.Fill };
         private readonly TextBox disks = CreateReportBox();
         private readonly TextBox events = CreateReportBox();
-        private readonly Button scan = new Button { Text = "重新檢查", AutoSize = true };
-        private readonly Button copy = new Button { Text = "複製報告", AutoSize = true };
+        private readonly Button scan = new Button { Text = L10n.T("重新檢查"), AutoSize = true };
+        private readonly Button copy = new Button { Text = L10n.T("複製報告"), AutoSize = true };
         private readonly Label status = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
         private DateTime checkedAt;
 
         internal MainForm()
         {
-            Text = "硬碟健康檢查";
+            Text = L10n.T("硬碟健康檢查");
             ClientSize = new Size(900, 620);
             MinimumSize = new Size(640, 440);
             StartPosition = FormStartPosition.CenterScreen;
@@ -98,7 +99,7 @@ namespace DiskHealthChecker
             }, 0, 0);
             layout.Controls.Add(new Label
             {
-                Text = "唯讀查詢 Windows 磁碟狀態、可靠性計數器及最近 7 天的儲存事件。",
+                Text = L10n.T("唯讀查詢 Windows 磁碟狀態、可靠性計數器及最近 7 天的儲存事件。"),
                 AutoSize = true, Margin = new Padding(3, 6, 3, 10), ForeColor = Color.FromArgb(75, 85, 99)
             }, 0, 1);
 
@@ -111,15 +112,15 @@ namespace DiskHealthChecker
             {
                 if (!new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator))
                 {
-                    var elevate = new Button { Text = "以系統管理員身分開啟", AutoSize = true };
+                    var elevate = new Button { Text = L10n.T("以系統管理員身分開啟"), AutoSize = true };
                     elevate.Click += delegate { OpenElevated(); };
                     toolbar.Controls.Add(elevate);
                 }
             }
             layout.Controls.Add(toolbar, 0, 2);
 
-            AddTab("磁碟狀態", disks);
-            AddTab("儲存事件", events);
+            AddTab(L10n.T("磁碟狀態"), disks);
+            AddTab(L10n.T("儲存事件"), events);
             layout.Controls.Add(tabs, 0, 3);
             layout.Controls.Add(status, 0, 4);
             Controls.Add(layout);
@@ -150,13 +151,13 @@ namespace DiskHealthChecker
         {
             scan.Enabled = false;
             copy.Enabled = false;
-            status.Text = "正在查詢 Windows…";
-            disks.Text = events.Text = "正在讀取…";
+            status.Text = L10n.T("正在查詢 Windows…");
+            disks.Text = events.Text = L10n.T("正在讀取…");
             await Task.WhenAll(UpdateReportAsync(disks, StorageQuery.Disks),
                                UpdateReportAsync(events, StorageQuery.Events));
             if (IsDisposed) return;
             checkedAt = DateTime.Now;
-            status.Text = "查詢結束於 " + checkedAt.ToString("yyyy-MM-dd HH:mm:ss");
+            status.Text = L10n.T("查詢結束於 ") + checkedAt.ToString("yyyy-MM-dd HH:mm:ss");
             copy.Enabled = true;
             scan.Enabled = true;
         }
@@ -165,8 +166,8 @@ namespace DiskHealthChecker
         {
             string text;
             try { text = await StorageQuery.ReadAsync(section); }
-            catch (Win32Exception ex) { text = "無法執行 Windows 查詢：" + ex.Message; }
-            catch (IOException ex) { text = "無法讀取查詢結果：" + ex.Message; }
+            catch (Win32Exception ex) { text = L10n.T("無法執行 Windows 查詢：") + ex.Message; }
+            catch (IOException ex) { text = L10n.T("無法讀取查詢結果：") + ex.Message; }
             if (IsDisposed) return;
             report.Text = text;
             report.Select(0, 0);
@@ -177,10 +178,10 @@ namespace DiskHealthChecker
             try
             {
                 Clipboard.SetText(Text + "  " + checkedAt.ToString("yyyy-MM-dd HH:mm:ss") +
-                    "\r\n\r\n磁碟狀態\r\n" + disks.Text + "\r\n\r\n儲存事件\r\n" + events.Text);
-                status.Text = "已複製磁碟狀態和儲存事件。";
+                    L10n.T("\r\n\r\n磁碟狀態\r\n") + disks.Text + L10n.T("\r\n\r\n儲存事件\r\n") + events.Text);
+                status.Text = L10n.T("已複製磁碟狀態和儲存事件。");
             }
-            catch (ExternalException ex) { status.Text = "無法使用剪貼簿：" + ex.Message; }
+            catch (ExternalException ex) { status.Text = L10n.T("無法使用剪貼簿：") + ex.Message; }
         }
 
         private void OpenElevated()
@@ -192,7 +193,7 @@ namespace DiskHealthChecker
             }
             catch (Win32Exception ex)
             {
-                status.Text = ex.NativeErrorCode == 1223 ? "已取消系統管理員權限要求。" : "無法開啟程式：" + ex.Message;
+                status.Text = ex.NativeErrorCode == 1223 ? L10n.T("已取消系統管理員權限要求。") : L10n.T("無法開啟程式：") + ex.Message;
             }
         }
     }

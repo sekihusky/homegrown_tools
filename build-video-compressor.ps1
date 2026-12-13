@@ -27,7 +27,7 @@ Copy-Item (Join-Path $bundle.FullName 'README.txt') -Destination (Join-Path $out
 Copy-Item "$zip.sha256" (Join-Path $output 'FFmpeg-download.sha256') -Force
 & (Join-Path $PSScriptRoot 'build-video-compressor-icon.ps1')
 $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $compiler /nologo /target:winexe /optimize+ /platform:anycpu /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/win32icon:$(Join-Path $PSScriptRoot 'assets\icons\video-compressor.ico')" "/out:$(Join-Path $output ($app + '.exe'))" "/main:$app" @sources
+& $compiler /nologo /codepage:65001 "/resource:$(Join-Path $PSScriptRoot 'Localization\Messages.tsv'),Messages.tsv" /target:winexe /optimize+ /platform:anycpu /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/win32icon:$(Join-Path $PSScriptRoot 'assets\icons\video-compressor.ico')" "/out:$(Join-Path $output ($app + '.exe'))" "/main:$app" @sources (Join-Path $PSScriptRoot 'Localization\LanguageManager.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
 Copy-Item (Join-Path $PSScriptRoot $guide) (Join-Path $output '使用說明.txt') -Force
 Write-Host "Built: $output"

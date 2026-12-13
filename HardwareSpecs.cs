@@ -22,19 +22,19 @@ namespace HardwareSpecs
 
     internal sealed class MainForm : Form
     {
-        private readonly Button scan = new Button { Text = "重新偵測", AutoSize = true };
-        private readonly Button copy = new Button { Text = "複製規格", AutoSize = true, Enabled = false };
+        private readonly Button scan = new Button { Text = L10n.T("重新偵測"), AutoSize = true };
+        private readonly Button copy = new Button { Text = L10n.T("複製規格"), AutoSize = true, Enabled = false };
         private readonly RichTextBox report = new RichTextBox
         {
             Dock = DockStyle.Fill, ReadOnly = true, BackColor = SystemColors.Window,
-            DetectUrls = false, AccessibleName = "硬體規格清單"
+            DetectUrls = false, AccessibleName = L10n.T("硬體規格清單")
         };
         private readonly Label status = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
         private readonly Font sectionFont;
 
         internal MainForm()
         {
-            Text = "硬體規格偵測";
+            Text = L10n.T("硬體規格偵測");
             ClientSize = new Size(850, 650);
             MinimumSize = new Size(550, 400);
             StartPosition = FormStartPosition.CenterScreen;
@@ -69,7 +69,7 @@ namespace HardwareSpecs
         private async Task ScanAsync()
         {
             scan.Enabled = copy.Enabled = false;
-            status.Text = "正在讀取 Windows 硬體資料…";
+            status.Text = L10n.T("正在讀取 Windows 硬體資料…");
             report.Clear();
             IList<HardwareSection> sections = await Task.Run(() => HardwareInventory.Read());
             if (IsDisposed) return;
@@ -85,7 +85,7 @@ namespace HardwareSpecs
             }
             report.Select(0, 0);
             report.ScrollToCaret();
-            status.Text = "偵測結束於 " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            status.Text = L10n.T("偵測結束於 ") + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             scan.Enabled = copy.Enabled = true;
         }
 
@@ -95,9 +95,9 @@ namespace HardwareSpecs
             {
                 string details = report.Text.TrimEnd().Replace("\n", Environment.NewLine);
                 Clipboard.SetText(Text + "\r\n\r\n" + details);
-                status.Text = "已複製硬體規格。";
+                status.Text = L10n.T("已複製硬體規格。");
             }
-            catch (ExternalException ex) { status.Text = "無法使用剪貼簿：" + ex.Message; }
+            catch (ExternalException ex) { status.Text = L10n.T("無法使用剪貼簿：") + ex.Message; }
         }
 
         protected override void Dispose(bool disposing)
@@ -123,7 +123,7 @@ namespace HardwareSpecs
     {
         private const string Cim = @"root\cimv2";
         private const string Storage = @"root\Microsoft\Windows\Storage";
-        private const string Missing = "未提供";
+        private static readonly string Missing = L10n.T("未提供");
         private const double GiB = 1073741824.0;
 
         private static readonly HashSet<string> FirmwarePlaceholders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -156,19 +156,19 @@ namespace HardwareSpecs
         {
             return new[]
             {
-                new HardwareSection("處理器（CPU）", Query(Cim, "Win32_Processor",
+                new HardwareSection(L10n.T("處理器（CPU）"), Query(Cim, "Win32_Processor",
                     "Name, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed, SocketDesignation",
-                    cpu => String.Format("{0}\n  核心：{1}　邏輯處理器：{2}　SMBIOS 回報時脈：{3}　插槽：{4}",
+                    cpu => String.Format(L10n.T("{0}\n  核心：{1}　邏輯處理器：{2}　SMBIOS 回報時脈：{3}　插槽：{4}"),
                         Text(cpu["Name"]), Number(cpu["NumberOfCores"], ""), Number(cpu["NumberOfLogicalProcessors"], ""),
                         Number(cpu["MaxClockSpeed"], " MHz"), Text(cpu["SocketDesignation"])))),
-                new HardwareSection("記憶體（RAM）", Memory()),
-                new HardwareSection("顯示卡（GPU）", Graphics()),
-                new HardwareSection("主機板", Query(Cim, "Win32_BaseBoard", "Manufacturer, Product, Version",
-                    board => String.Format("廠牌：{0}　型號：{1}　版本：{2}", Text(board["Manufacturer"]),
+                new HardwareSection(L10n.T("記憶體（RAM）"), Memory()),
+                new HardwareSection(L10n.T("顯示卡（GPU）"), Graphics()),
+                new HardwareSection(L10n.T("主機板"), Query(Cim, "Win32_BaseBoard", "Manufacturer, Product, Version",
+                    board => String.Format(L10n.T("廠牌：{0}　型號：{1}　版本：{2}"), Text(board["Manufacturer"]),
                         Text(board["Product"]), Text(board["Version"])))),
                 new HardwareSection("BIOS", Query(Cim, "Win32_BIOS", "Manufacturer, SMBIOSBIOSVersion",
-                    bios => String.Format("廠牌：{0}　BIOS 版本：{1}", Text(bios["Manufacturer"]), Text(bios["SMBIOSBIOSVersion"])))),
-                new HardwareSection("實體磁碟", Disks())
+                    bios => String.Format(L10n.T("廠牌：{0}　BIOS 版本：{1}"), Text(bios["Manufacturer"]), Text(bios["SMBIOSBIOSVersion"])))),
+                new HardwareSection(L10n.T("實體磁碟"), Disks())
             };
         }
 
@@ -183,11 +183,11 @@ namespace HardwareSpecs
                 ? (installedKiB / 1048576.0).ToString("0.##") + " GiB" : Missing;
             string modules = Query(Cim, "Win32_PhysicalMemory",
                 "DeviceLocator, Capacity, SMBIOSMemoryType, ConfiguredClockSpeed, Manufacturer, PartNumber",
-                memory => String.Format("{0}　{1}　{2}　設定速度：{3}\n  廠牌：{4}　料號：{5}",
+                memory => String.Format(L10n.T("{0}　{1}　{2}　設定速度：{3}\n  廠牌：{4}　料號：{5}"),
                     Text(memory["DeviceLocator"]), Capacity(memory["Capacity"], GiB, "GiB"),
                     Code(memory["SMBIOSMemoryType"], MemoryTypes), Number(memory["ConfiguredClockSpeed"], " MT/s"),
                     Text(memory["Manufacturer"]), Text(memory["PartNumber"])));
-            return "已安裝容量：" + total + "\n\n" + modules;
+            return L10n.T("已安裝容量：") + total + "\n\n" + modules;
         }
 
         private static string Graphics()
@@ -196,7 +196,7 @@ namespace HardwareSpecs
             if (!String.IsNullOrEmpty(adapters)) return adapters;
 
             return Query(Cim, "Win32_VideoController", "Name, DriverVersion",
-                gpu => String.Format("{0}\n  驅動程式版本：{1}　專用顯示記憶體：{2}",
+                gpu => String.Format(L10n.T("{0}\n  驅動程式版本：{1}　專用顯示記憶體：{2}"),
                     Text(gpu["Name"]), Text(gpu["DriverVersion"]), Missing));
         }
 
@@ -204,7 +204,7 @@ namespace HardwareSpecs
         {
             string primaryError;
             string physical = Query(Storage, "MSFT_PhysicalDisk", "FriendlyName, Model, Size, MediaType, BusType, FirmwareVersion",
-                disk => String.Format("{0}\n  容量：{1}　媒體：{2}　介面：{3}　韌體：{4}",
+                disk => String.Format(L10n.T("{0}\n  容量：{1}　媒體：{2}　介面：{3}　韌體：{4}"),
                     String.IsNullOrWhiteSpace(Convert.ToString(disk["Model"])) ? Text(disk["FriendlyName"]) : Text(disk["Model"]),
                     Capacity(disk["Size"], 1e9, "GB"),
                     Code(disk["MediaType"], MediaTypes), Code(disk["BusType"], BusTypes), Text(disk["FirmwareVersion"])),
@@ -213,17 +213,17 @@ namespace HardwareSpecs
 
             string fallbackError;
             string fallback = Query(Cim, "Win32_DiskDrive", "Model, Size, FirmwareRevision",
-                disk => String.Format("{0}\n  容量：{1}　韌體：{2}",
+                disk => String.Format(L10n.T("{0}\n  容量：{1}　韌體：{2}"),
                     Text(disk["Model"]), Capacity(disk["Size"], 1e9, "GB"), Text(disk["FirmwareRevision"])),
                 out fallbackError);
-            if (fallback != null) return fallback + "\n\n目前僅能讀取磁碟基本資料。";
-            return fallbackError ?? primaryError ?? "Windows 未回報實體磁碟。";
+            if (fallback != null) return fallback + L10n.T("\n\n目前僅能讀取磁碟基本資料。");
+            return fallbackError ?? primaryError ?? L10n.T("Windows 未回報實體磁碟。");
         }
 
         private static string Query(string scope, string type, string fields, Func<ManagementBaseObject, string> format)
         {
             string error;
-            return Query(scope, type, fields, format, out error) ?? error ?? "Windows 未回報資料。";
+            return Query(scope, type, fields, format, out error) ?? error ?? L10n.T("Windows 未回報資料。");
         }
 
         private static string Query(string scope, string type, string fields, Func<ManagementBaseObject, string> format, out string error)
@@ -239,13 +239,13 @@ namespace HardwareSpecs
                     foreach (ManagementBaseObject entry in entries)
                         using (entry) rows.Add(format(entry));
             }
-            catch (ManagementException ex) { error = "無法讀取：" + ex.Message; }
-            catch (COMException ex) { error = "無法讀取：" + ex.Message; }
-            catch (UnauthorizedAccessException ex) { error = "無法讀取：" + ex.Message; }
-            catch (SecurityException ex) { error = "無法讀取：" + ex.Message; }
+            catch (ManagementException ex) { error = L10n.T("無法讀取：") + ex.Message; }
+            catch (COMException ex) { error = L10n.T("無法讀取：") + ex.Message; }
+            catch (UnauthorizedAccessException ex) { error = L10n.T("無法讀取：") + ex.Message; }
+            catch (SecurityException ex) { error = L10n.T("無法讀取：") + ex.Message; }
 
             if (rows.Count == 0) return null;
-            if (error != null) rows.Add("部分資料" + error);
+            if (error != null) rows.Add(L10n.T("部分資料") + error);
             return String.Join("\n\n", rows);
         }
 
@@ -322,7 +322,7 @@ namespace HardwareSpecs
                         AdapterDescription description;
                         if (describe(adapter, out description) < 0) return null;
                         if ((description.Flags & SoftwareAdapter) != 0) continue;
-                        rows.Add(String.Format("{0}\n  專用顯示記憶體：{1}　可共用的系統記憶體：{2}",
+                        rows.Add(String.Format(L10n.T("{0}\n  專用顯示記憶體：{1}　可共用的系統記憶體：{2}"),
                             description.Description.Trim(),
                             VideoMemory(description.DedicatedVideoMemory.ToUInt64()),
                             VideoMemory(description.SharedSystemMemory.ToUInt64())));

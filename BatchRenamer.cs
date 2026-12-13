@@ -8,11 +8,11 @@ using System.Windows.Forms;
 
 internal sealed class BatchRenamer : PersonalToolForm
 {
-    private readonly TextBox prefix = Field("前綴");
-    private readonly TextBox suffix = Field("後綴");
-    private readonly TextBox find = Field("尋找");
-    private readonly TextBox replace = Field("取代");
-    private readonly CheckBox number = new CheckBox { Text = "結尾加流水號", AutoSize = true };
+    private readonly TextBox prefix = Field(L10n.T("前綴"));
+    private readonly TextBox suffix = Field(L10n.T("後綴"));
+    private readonly TextBox find = Field(L10n.T("尋找"));
+    private readonly TextBox replace = Field(L10n.T("取代"));
+    private readonly CheckBox number = new CheckBox { Text = L10n.T("結尾加流水號"), AutoSize = true };
     private readonly NumericUpDown start = new NumericUpDown { Width = 90, Maximum = 999999, Value = 1 };
     private readonly ListView preview = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true,
         ShowItemToolTips = true, HideSelection = false };
@@ -37,20 +37,20 @@ internal sealed class BatchRenamer : PersonalToolForm
         return new TextBox { AccessibleName = label, Width = 165 };
     }
 
-    private BatchRenamer() : base("檔案批次改名", 930, 620)
+    private BatchRenamer() : base(L10n.T("檔案批次改名"), 930, 620)
     {
-        AddRow(Row(ActionButton("加入檔案", PickFiles), ActionButton("移除選取", delegate {
+        AddRow(Row(ActionButton(L10n.T("加入檔案"), PickFiles), ActionButton(L10n.T("移除選取"), delegate {
             foreach (ListViewItem item in preview.SelectedItems) files.Remove((string)item.Tag);
             RefreshPreview();
-        }), ActionButton("清空清單", delegate { files.Clear(); RefreshPreview(); })));
-        AddRow(Row(Caption("尋找"), find, Caption("取代為"), replace, Caption("保留副檔名，區分大小寫")));
-        AddRow(Row(Caption("前綴"), prefix, Caption("後綴"), suffix, number, Caption("起始值"), start));
-        preview.Columns.Add("原始檔名", 240);
-        preview.Columns.Add("預覽新檔名", 255);
-        preview.Columns.Add("狀態", 125);
-        preview.Columns.Add("所在資料夾", 245);
+        }), ActionButton(L10n.T("清空清單"), delegate { files.Clear(); RefreshPreview(); })));
+        AddRow(Row(Caption(L10n.T("尋找")), find, Caption(L10n.T("取代為")), replace, Caption(L10n.T("保留副檔名，區分大小寫"))));
+        AddRow(Row(Caption(L10n.T("前綴")), prefix, Caption(L10n.T("後綴")), suffix, number, Caption(L10n.T("起始值")), start));
+        preview.Columns.Add(L10n.T("原始檔名"), 240);
+        preview.Columns.Add(L10n.T("預覽新檔名"), 255);
+        preview.Columns.Add(L10n.T("狀態"), 125);
+        preview.Columns.Add(L10n.T("所在資料夾"), 245);
         AddRow(preview, true);
-        apply = ActionButton("執行改名", Apply);
+        apply = ActionButton(L10n.T("執行改名"), Apply);
         AddRow(Row(apply, Status));
         foreach (var field in new[] { prefix, suffix, find, replace })
             field.TextChanged += delegate { RefreshPreview(); };
@@ -61,7 +61,7 @@ internal sealed class BatchRenamer : PersonalToolForm
 
     private void PickFiles(object sender, EventArgs args)
     {
-        using (var dialog = new OpenFileDialog { Multiselect = true, DereferenceLinks = false, Title = "選取要改名的檔案" })
+        using (var dialog = new OpenFileDialog { Multiselect = true, DereferenceLinks = false, Title = L10n.T("選取要改名的檔案") })
         {
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
             var seen = new HashSet<string>(files, StringComparer.OrdinalIgnoreCase);
@@ -103,14 +103,14 @@ internal sealed class BatchRenamer : PersonalToolForm
                 string name = newStem + extension;
                 string target = Path.Combine(folder, ValidName(name) ? name : original);
                 string issue = null;
-                if (!File.Exists(path)) issue = "原檔不存在";
-                else if (String.IsNullOrWhiteSpace(newStem) || !ValidName(name)) issue = "檔名無效";
-                else if (target.Length >= 260) issue = "路徑過長";
-                else if (!targets.Add(target)) issue = "新檔名重複";
-                else if (path != target && (File.Exists(target) || Directory.Exists(target))) issue = "名稱已占用";
+                if (!File.Exists(path)) issue = L10n.T("原檔不存在");
+                else if (String.IsNullOrWhiteSpace(newStem) || !ValidName(name)) issue = L10n.T("檔名無效");
+                else if (target.Length >= 260) issue = L10n.T("路徑過長");
+                else if (!targets.Add(target)) issue = L10n.T("新檔名重複");
+                else if (path != target && (File.Exists(target) || Directory.Exists(target))) issue = L10n.T("名稱已占用");
                 if (issue != null) blocked++;
                 else if (path != target) changes.Add(new Change { Source = path, Target = target });
-                var row = new ListViewItem(new[] { original, name, issue ?? (path == target ? "略過" : "可改名"), folder });
+                var row = new ListViewItem(new[] { original, name, issue ?? (path == target ? L10n.T("略過") : L10n.T("可改名")), folder });
                 row.Tag = path;
                 row.ToolTipText = path + Environment.NewLine + name;
                 if (issue != null) row.ForeColor = Color.Firebrick;
@@ -119,7 +119,7 @@ internal sealed class BatchRenamer : PersonalToolForm
         }
         finally { preview.EndUpdate(); }
         apply.Enabled = blocked == 0 && changes.Count > 0;
-        Status.Text = String.Format("共 {0} 個檔案，預計改名 {1} 個，需處理 {2} 個。", files.Count, changes.Count, blocked);
+        Status.Text = String.Format(L10n.T("共 {0} 個檔案，預計改名 {1} 個，需處理 {2} 個。"), files.Count, changes.Count, blocked);
         return changes;
     }
 
@@ -127,12 +127,12 @@ internal sealed class BatchRenamer : PersonalToolForm
     {
         var changes = RefreshPreview();
         if (!apply.Enabled) return;
-        if (MessageBox.Show(this, "依照預覽變更 " + changes.Count + " 個檔名？", Text,
+        if (MessageBox.Show(this, L10n.T("依照預覽變更 ") + changes.Count + L10n.T(" 個檔名？"), Text,
             MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
         string error = MoveFiles(changes);
         if (error == null) files.Clear();
         RefreshPreview();
-        if (error == null) Status.Text = "已完成 " + changes.Count + " 個檔案改名。";
+        if (error == null) Status.Text = L10n.T("已完成 ") + changes.Count + L10n.T(" 個檔案改名。");
         else MessageBox.Show(this, error, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
@@ -147,11 +147,11 @@ internal sealed class BatchRenamer : PersonalToolForm
                 completed.Push(change);
                 continue;
             }
-            var errors = new List<string> { "改名失敗，已嘗試復原先前的變更。", change.Source, error };
+            var errors = new List<string> { L10n.T("改名失敗，已嘗試復原先前的變更。"), change.Source, error };
             foreach (Change prior in completed)
             {
                 string restoreError = TryMove(prior.Target, prior.Source);
-                if (restoreError != null) errors.Add("無法復原 " + prior.Target + " → " + prior.Source + "　" + restoreError);
+                if (restoreError != null) errors.Add(L10n.T("無法復原 ") + prior.Target + " → " + prior.Source + "　" + restoreError);
             }
             return String.Join(Environment.NewLine, errors);
         }

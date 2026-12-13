@@ -22,7 +22,7 @@ internal static class CheckIIS
              !int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out recentDays) ||
              recentDays < 1 || recentDays > 3650))
         {
-            MessageBox.Show("請輸入 -RecentDays 及 1 到 3650 之間的天數。", "IIS 檢查工具",
+            MessageBox.Show(L10n.T("請輸入 -RecentDays 及 1 到 3650 之間的天數。"), L10n.T("IIS 檢查工具"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return 2;
         }
@@ -78,7 +78,7 @@ internal sealed class InventoryReport
     internal readonly string Details;
     internal readonly int ExitCode;
     internal readonly bool SitesChecked;
-    internal readonly string IisStatus = "無法確認";
+    internal readonly string IisStatus = L10n.T("無法確認");
 
     internal InventoryReport(string output, string errors, int exitCode)
     {
@@ -101,9 +101,9 @@ internal sealed class InventoryReport
                     continue;
                 }
                 if (line == "IIS Web Server: installed")
-                    IisStatus = "已安裝";
+                    IisStatus = L10n.T("已安裝");
                 else if (line == "IIS Web Server: not installed (Windows feature disabled or absent)")
-                    IisStatus = "未安裝";
+                    IisStatus = L10n.T("未安裝");
 
                 details.AppendLine(line);
             }

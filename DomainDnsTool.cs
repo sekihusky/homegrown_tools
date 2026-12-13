@@ -35,7 +35,7 @@ namespace DomainDnsTool
 
         public MainForm()
         {
-            Text = "網域 IP / DNS 查詢工具";
+            Text = L10n.T("網域 IP / DNS 查詢工具");
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(620, 420);
             MinimumSize = new Size(560, 380);
@@ -44,7 +44,7 @@ namespace DomainDnsTool
 
             var title = new Label
             {
-                Text = "輸入網域或 IP 位址",
+                Text = L10n.T("輸入網域或 IP 位址"),
                 AutoSize = true,
                 Location = new Point(24, 24),
                 Font = new Font(Font, FontStyle.Bold)
@@ -53,7 +53,7 @@ namespace DomainDnsTool
             domainBox.Location = new Point(24, 54);
             domainBox.Size = new Size(455, 30);
             domainBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            domainBox.PlaceholderTextCompat("例如：example.com");
+            domainBox.PlaceholderTextCompat(L10n.T("例如：example.com"));
             domainBox.KeyDown += delegate(object sender, KeyEventArgs e)
             {
                 if (e.KeyCode == Keys.Enter)
@@ -63,13 +63,13 @@ namespace DomainDnsTool
                 }
             };
 
-            queryButton.Text = "查詢";
+            queryButton.Text = L10n.T("查詢");
             queryButton.Location = new Point(495, 52);
             queryButton.Size = new Size(100, 34);
             queryButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             queryButton.Click += delegate { StartQuery(); };
 
-            statusLabel.Text = "可輸入網域、網址，或直接輸入 IPv4 / IPv6 位址";
+            statusLabel.Text = L10n.T("可輸入網域、網址，或直接輸入 IPv4 / IPv6 位址");
             statusLabel.ForeColor = Color.DimGray;
             statusLabel.AutoSize = false;
             statusLabel.Location = new Point(24, 96);
@@ -102,14 +102,14 @@ namespace DomainDnsTool
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "輸入錯誤", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, ex.Message, L10n.T("輸入錯誤"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             queryButton.Enabled = false;
             domainBox.Enabled = false;
-            resultBox.Text = "查詢中...";
-            statusLabel.Text = "正在查詢 " + input;
+            resultBox.Text = L10n.T("查詢中...");
+            statusLabel.Text = L10n.T("正在查詢 ") + input;
 
             try
             {
@@ -117,12 +117,12 @@ namespace DomainDnsTool
                 var result = await Task.Run(() => IPAddress.TryParse(input, out inputAddress)
                     ? LookupIp(inputAddress) : Lookup(input));
                 resultBox.Text = FormatResult(result);
-                statusLabel.Text = "查詢完成";
+                statusLabel.Text = L10n.T("查詢完成");
             }
             catch (Exception ex)
             {
-                resultBox.Text = "查詢失敗\r\n\r\n" + FriendlyError(ex);
-                statusLabel.Text = "查詢失敗";
+                resultBox.Text = L10n.T("查詢失敗\r\n\r\n") + FriendlyError(ex);
+                statusLabel.Text = L10n.T("查詢失敗");
             }
             finally
             {
@@ -156,7 +156,7 @@ namespace DomainDnsTool
             catch (Exception ex) { nsError = ex; }
 
             if (addresses.Length == 0 && nameServers.Count == 0)
-                throw new Exception("找不到此網域的 DNS 資料。請確認網域名稱與網路連線。", ipError ?? nsError);
+                throw new Exception(L10n.T("找不到此網域的 DNS 資料。請確認網域名稱與網路連線。"), ipError ?? nsError);
 
             var ipDetails = new Dictionary<string, IpDetail>();
             foreach (IPAddress address in addresses.Distinct())
@@ -237,39 +237,39 @@ namespace DomainDnsTool
             {
                 IPAddress address = result.Addresses[0];
                 string type = address.AddressFamily == AddressFamily.InterNetwork ? "IPv4" : "IPv6";
-                lines.Add("查詢 IP：" + address + "  (" + type + ")");
+                lines.Add(L10n.T("查詢 IP：") + address + "  (" + type + ")");
                 lines.Add("");
                 IpDetail detail;
                 if (result.IpDetails != null && result.IpDetails.TryGetValue(address.ToString(), out detail))
                 {
-                    lines.Add("ISP / 組織：" + (string.IsNullOrWhiteSpace(detail.Isp) ? "查無資料" : detail.Isp));
-                    lines.Add("ASN：" + (detail.Asn > 0 ? "AS" + detail.Asn : "查無資料"));
+                    lines.Add(L10n.T("ISP / 組織：") + (string.IsNullOrWhiteSpace(detail.Isp) ? L10n.T("查無資料") : detail.Isp));
+                    lines.Add("ASN：" + (detail.Asn > 0 ? "AS" + detail.Asn : L10n.T("查無資料")));
                     string location = string.Join("、", new[] { detail.Country, detail.Region, detail.City }
                         .Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToArray());
-                    lines.Add("推估機房地區：" + (location.Length > 0 ? location : "查無資料"));
+                    lines.Add(L10n.T("推估機房地區：") + (location.Length > 0 ? location : L10n.T("查無資料")));
                 }
                 else
                 {
-                    lines.Add("ISP / 組織：查無資料");
-                    lines.Add("ASN：查無資料");
-                    lines.Add("推估機房地區：查無資料");
+                    lines.Add(L10n.T("ISP / 組織：查無資料"));
+                    lines.Add(L10n.T("ASN：查無資料"));
+                    lines.Add(L10n.T("推估機房地區：查無資料"));
                 }
                 return string.Join("\r\n", lines.ToArray());
             }
 
-            lines.Add("網域：" + result.Domain);
+            lines.Add(L10n.T("網域：") + result.Domain);
             if (result.RegistrationDates != null && result.RegistrationDates.HasAny)
             {
                 if (!string.IsNullOrWhiteSpace(result.RegistrationDates.Created))
-                    lines.Add("註冊起始日：" + result.RegistrationDates.Created);
+                    lines.Add(L10n.T("註冊起始日：") + result.RegistrationDates.Created);
                 if (!string.IsNullOrWhiteSpace(result.RegistrationDates.Updated))
-                    lines.Add("最後更新日：" + result.RegistrationDates.Updated);
+                    lines.Add(L10n.T("最後更新日：") + result.RegistrationDates.Updated);
                 if (!string.IsNullOrWhiteSpace(result.RegistrationDates.Expires))
-                    lines.Add("註冊到期日：" + result.RegistrationDates.Expires);
+                    lines.Add(L10n.T("註冊到期日：") + result.RegistrationDates.Expires);
             }
             lines.Add("");
-            lines.Add("IP 位址：");
-            if (result.Addresses.Length == 0) lines.Add("  （查無 A / AAAA 紀錄）");
+            lines.Add(L10n.T("IP 位址："));
+            if (result.Addresses.Length == 0) lines.Add(L10n.T("  （查無 A / AAAA 紀錄）"));
             foreach (var address in result.Addresses)
             {
                 string type = address.AddressFamily == AddressFamily.InterNetwork ? "IPv4" : "IPv6";
@@ -278,21 +278,21 @@ namespace DomainDnsTool
                 if (result.IpDetails != null && result.IpDetails.TryGetValue(address.ToString(), out detail))
                 {
                     if (!string.IsNullOrWhiteSpace(detail.Isp))
-                        lines.Add("    ISP / 組織：" + detail.Isp);
+                        lines.Add(L10n.T("    ISP / 組織：") + detail.Isp);
                     if (detail.Asn > 0)
                         lines.Add("    ASN：AS" + detail.Asn);
                     string location = string.Join("、", new[] { detail.Country, detail.Region, detail.City }
                         .Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToArray());
                     if (location.Length > 0)
-                        lines.Add("    推估地區：" + location);
+                        lines.Add(L10n.T("    推估地區：") + location);
                 }
             }
             lines.Add("");
-            lines.Add("管理 DNS 主機（NS）：");
-            if (result.NameServers.Length == 0) lines.Add("  （查無 NS 紀錄）");
+            lines.Add(L10n.T("管理 DNS 主機（NS）："));
+            if (result.NameServers.Length == 0) lines.Add(L10n.T("  （查無 NS 紀錄）"));
             foreach (string server in result.NameServers) lines.Add("  " + server);
             if (!result.NameServerDomain.Equals(result.Domain, StringComparison.OrdinalIgnoreCase))
-                lines.Add("  [NS 所屬網域：" + result.NameServerDomain + "]");
+                lines.Add(L10n.T("  [NS 所屬網域：") + result.NameServerDomain + "]");
 
             if (result.DnsRecords != null && result.DnsRecords.Count > 0)
             {
@@ -302,7 +302,7 @@ namespace DomainDnsTool
                     string[] values;
                     if (!result.DnsRecords.TryGetValue(recordType, out values)) continue;
                     lines.Add("");
-                    lines.Add(recordType + " 紀錄：");
+                    lines.Add(recordType + L10n.T(" 紀錄："));
                     foreach (string value in values) lines.Add("  " + value);
                 }
             }
@@ -312,7 +312,7 @@ namespace DomainDnsTool
         private static string NormalizeInput(string input)
         {
             string value = (input ?? "").Trim();
-            if (value.Length == 0) throw new Exception("請輸入網域或 IP 位址。");
+            if (value.Length == 0) throw new Exception(L10n.T("請輸入網域或 IP 位址。"));
 
             IPAddress directAddress;
             if (IPAddress.TryParse(value, out directAddress)) return directAddress.ToString();
@@ -320,20 +320,20 @@ namespace DomainDnsTool
             Uri uri;
             if (!value.Contains("://")) value = "http://" + value;
             if (!Uri.TryCreate(value, UriKind.Absolute, out uri) || string.IsNullOrWhiteSpace(uri.Host))
-                throw new Exception("網域格式不正確。範例：example.com");
+                throw new Exception(L10n.T("網域格式不正確。範例：example.com"));
 
             string host = uri.Host.TrimEnd('.');
             IPAddress parsedAddress;
             if (IPAddress.TryParse(host, out parsedAddress)) return parsedAddress.ToString();
             try { host = new IdnMapping().GetAscii(host); }
-            catch { throw new Exception("網域格式不正確。請檢查是否包含無效字元。"); }
-            if (!host.Contains(".") || host.Length > 253) throw new Exception("請輸入完整網域，例如 example.com。");
+            catch { throw new Exception(L10n.T("網域格式不正確。請檢查是否包含無效字元。")); }
+            if (!host.Contains(".") || host.Length > 253) throw new Exception(L10n.T("請輸入完整網域，例如 example.com。"));
             return host.ToLowerInvariant();
         }
 
         private static string FriendlyError(Exception ex)
         {
-            if (ex is SocketException) return "無法連線至 DNS 服務。請檢查網路連線後再試一次。";
+            if (ex is SocketException) return L10n.T("無法連線至 DNS 服務。請檢查網路連線後再試一次。");
             return ex.Message;
         }
     }
@@ -400,7 +400,7 @@ namespace DomainDnsTool
                 if (!connection.AsyncWaitHandle.WaitOne(timeout))
                 {
                     client.Close();
-                    throw new TimeoutException("WHOIS 連線逾時。");
+                    throw new TimeoutException(L10n.T("WHOIS 連線逾時。"));
                 }
                 client.EndConnect(connection);
                 using (NetworkStream stream = client.GetStream())
@@ -566,7 +566,7 @@ namespace DomainDnsTool
                     stream.Write(request, 0, request.Length);
                     byte[] responseLength = ReadExact(stream, 2);
                     int count = (responseLength[0] << 8) | responseLength[1];
-                    if (count <= 0) throw new InvalidDataException("DNS TCP 回應長度無效。");
+                    if (count <= 0) throw new InvalidDataException(L10n.T("DNS TCP 回應長度無效。"));
                     return ReadExact(stream, count);
                 }
             }
@@ -579,7 +579,7 @@ namespace DomainDnsTool
             while (offset < count)
             {
                 int read = stream.Read(result, offset, count - offset);
-                if (read <= 0) throw new EndOfStreamException("DNS TCP 回應資料不完整。");
+                if (read <= 0) throw new EndOfStreamException(L10n.T("DNS TCP 回應資料不完整。"));
                 offset += read;
             }
             return result;
@@ -626,7 +626,7 @@ namespace DomainDnsTool
 
         private static List<string> ParseResponse(byte[] data, ushort queryType)
         {
-            if (data.Length < 12) throw new InvalidDataException("DNS 回應格式不正確。");
+            if (data.Length < 12) throw new InvalidDataException(L10n.T("DNS 回應格式不正確。"));
             int questionCount = ReadU16(data, 4);
             int answerCount = ReadU16(data, 6);
             int offset = 12;
@@ -771,7 +771,7 @@ namespace DomainDnsTool
                     if (!jumped) offset = position + 2;
                     position = pointer;
                     jumped = true;
-                    if (++loops > 20) throw new InvalidDataException("DNS 名稱壓縮指標無效。");
+                    if (++loops > 20) throw new InvalidDataException(L10n.T("DNS 名稱壓縮指標無效。"));
                     continue;
                 }
                 position++;
@@ -798,7 +798,7 @@ namespace DomainDnsTool
         private static void Ensure(byte[] data, int offset, int count)
         {
             if (offset < 0 || count < 0 || offset + count > data.Length)
-                throw new InvalidDataException("DNS 回應資料不完整。");
+                throw new InvalidDataException(L10n.T("DNS 回應資料不完整。"));
         }
     }
 

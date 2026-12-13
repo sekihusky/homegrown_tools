@@ -42,7 +42,7 @@ namespace PortChecker
 
         public MainForm()
         {
-            Text = "Port 連線測試工具";
+            Text = L10n.T("Port 連線測試工具");
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(680, 680);
             MinimumSize = new Size(620, 640);
@@ -52,7 +52,7 @@ namespace PortChecker
 
             var header = new Label
             {
-                Text = "Port 連線測試",
+                Text = L10n.T("Port 連線測試"),
                 Font = new Font("Microsoft JhengHei UI", 18F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(28, 38, 55),
                 AutoSize = true,
@@ -60,17 +60,17 @@ namespace PortChecker
             };
             var subtitle = new Label
             {
-                Text = "直接測試 TCP 連線，不需要安裝或啟用 Telnet",
+                Text = L10n.T("直接測試 TCP 連線，不需要安裝或啟用 Telnet"),
                 ForeColor = Color.DimGray,
                 AutoSize = true,
                 Location = new Point(27, 55)
             };
 
-            var hostLabel = MakeLabel("IP 或網域", 24, 88);
+            var hostLabel = MakeLabel(L10n.T("IP 或網域"), 24, 88);
             hostBox.Location = new Point(24, 113);
             hostBox.Size = new Size(345, 29);
             hostBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            SetCueBanner(hostBox, "例如 192.168.1.10 或 example.com");
+            SetCueBanner(hostBox, L10n.T("例如 192.168.1.10 或 example.com"));
 
             var portLabel = MakeLabel("Port", 385, 88);
             portLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -81,7 +81,7 @@ namespace PortChecker
             portBox.Value = 443;
             portBox.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 
-            var timeoutLabel = MakeLabel("逾時（秒）", 491, 88);
+            var timeoutLabel = MakeLabel(L10n.T("逾時（秒）"), 491, 88);
             timeoutLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             timeoutBox.Location = new Point(491, 113);
             timeoutBox.Size = new Size(72, 29);
@@ -90,7 +90,7 @@ namespace PortChecker
             timeoutBox.Value = 3;
             timeoutBox.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 
-            testButton.Text = "測試";
+            testButton.Text = L10n.T("測試");
             testButton.Location = new Point(579, 109);
             testButton.Size = new Size(77, 37);
             testButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -100,13 +100,13 @@ namespace PortChecker
             testButton.FlatAppearance.BorderSize = 0;
             testButton.Click += delegate { StartTest(); };
 
-            sslCheckBox.Text = "附加檢查 SSL/TLS（握手與憑證）";
+            sslCheckBox.Text = L10n.T("附加檢查 SSL/TLS（握手與憑證）");
             sslCheckBox.AutoSize = true;
             sslCheckBox.Checked = true;
             sslCheckBox.Location = new Point(24, 158);
             sslCheckBox.ForeColor = Color.FromArgb(55, 65, 81);
 
-            redirectCheckBox.Text = "檢查 HTTP 是否跳轉 HTTPS（同一 Port）";
+            redirectCheckBox.Text = L10n.T("檢查 HTTP 是否跳轉 HTTPS（同一 Port）");
             redirectCheckBox.AutoSize = true;
             redirectCheckBox.Location = new Point(24, 187);
             redirectCheckBox.ForeColor = Color.FromArgb(55, 65, 81);
@@ -117,12 +117,12 @@ namespace PortChecker
             resultPanel.BackColor = Color.White;
             resultPanel.BorderStyle = BorderStyle.FixedSingle;
 
-            resultTitle.Text = "準備就緒";
+            resultTitle.Text = L10n.T("準備就緒");
             resultTitle.Font = new Font(Font, FontStyle.Bold);
             resultTitle.ForeColor = Color.FromArgb(55, 65, 81);
             resultTitle.Location = new Point(18, 14);
             resultTitle.AutoSize = true;
-            resultDetail.Text = "輸入目標後按「測試」，或直接按 Enter。";
+            resultDetail.Text = L10n.T("輸入目標後按「測試」，或直接按 Enter。");
             resultDetail.ForeColor = Color.DimGray;
             resultDetail.Location = new Point(18, 44);
             resultDetail.Size = new Size(590, 58);
@@ -136,11 +136,11 @@ namespace PortChecker
             redirectResultBox.Multiline = true;
             redirectResultBox.ReadOnly = true;
             redirectResultBox.ScrollBars = ScrollBars.Vertical;
-            redirectResultBox.Text = "勾選後檢查 HTTP 回應的跳轉位置。";
+            redirectResultBox.Text = L10n.T("勾選後檢查 HTTP 回應的跳轉位置。");
 
-            var historyLabel = MakeLabel("測試紀錄", 24, 422);
+            var historyLabel = MakeLabel(L10n.T("測試紀錄"), 24, 422);
             historyLabel.Font = new Font(Font, FontStyle.Bold);
-            clearButton.Text = "清除";
+            clearButton.Text = L10n.T("清除");
             clearButton.Location = new Point(590, 414);
             clearButton.Size = new Size(66, 30);
             clearButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -153,10 +153,10 @@ namespace PortChecker
             history.FullRowSelect = true;
             history.GridLines = true;
             history.HideSelection = false;
-            history.Columns.Add("時間", 85);
-            history.Columns.Add("目標", 245);
-            history.Columns.Add("結果", 105);
-            history.Columns.Add("耗時 / 說明", 175);
+            history.Columns.Add(L10n.T("時間"), 85);
+            history.Columns.Add(L10n.T("目標"), 245);
+            history.Columns.Add(L10n.T("結果"), 105);
+            history.Columns.Add(L10n.T("耗時 / 說明"), 175);
 
             Controls.AddRange(new Control[] { header, subtitle, hostLabel, hostBox, portLabel, portBox,
                 timeoutLabel, timeoutBox, testButton, sslCheckBox, redirectCheckBox, resultPanel, redirectResultBox, historyLabel, clearButton, history });
@@ -169,7 +169,7 @@ namespace PortChecker
             string host = NormalizeHost(hostBox.Text);
             if (host.Length == 0)
             {
-                MessageBox.Show(this, "請輸入 IP 位址或網域名稱。", "缺少目標", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, L10n.T("請輸入 IP 位址或網域名稱。"), L10n.T("缺少目標"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 hostBox.Focus();
                 return;
             }
@@ -178,9 +178,9 @@ namespace PortChecker
             int timeout = Decimal.ToInt32(timeoutBox.Value) * 1000;
             bool checkSsl = sslCheckBox.Checked;
             bool checkRedirect = redirectCheckBox.Checked;
-            redirectResultBox.Text = checkRedirect ? "HTTP 跳轉檢查中…" : "未啟用 HTTP 跳轉檢查。";
+            redirectResultBox.Text = checkRedirect ? L10n.T("HTTP 跳轉檢查中…") : L10n.T("未啟用 HTTP 跳轉檢查。");
             SetBusy(true);
-            ShowResult("測試中…", "正在連線到 " + FormatTarget(host, port) + (checkSsl ? "，接著會測試 SSL/TLS 握手" : ""), Color.FromArgb(37, 99, 235));
+            ShowResult(L10n.T("測試中…"), L10n.T("正在連線到 ") + FormatTarget(host, port) + (checkSsl ? L10n.T("，接著會測試 SSL/TLS 握手") : ""), Color.FromArgb(37, 99, 235));
 
             TestResult result;
             try
@@ -203,15 +203,15 @@ namespace PortChecker
             }
 
             if (result.Success && result.SslChecked && result.SslSuccess)
-                ShowResult("✓ TCP 與 SSL/TLS 均可通", FormatSslSuccess(host, port, result), Color.FromArgb(22, 163, 74));
+                ShowResult(L10n.T("✓ TCP 與 SSL/TLS 均可通"), FormatSslSuccess(host, port, result), Color.FromArgb(22, 163, 74));
             else if (result.Success && result.SslChecked)
-                ShowResult("! TCP 可通，但 SSL/TLS 失敗", FormatTarget(host, port) + " 的 Port 可連線，但無法完成 TLS 握手。\r\n" + result.SslMessage, Color.FromArgb(217, 119, 6));
+                ShowResult(L10n.T("! TCP 可通，但 SSL/TLS 失敗"), FormatTarget(host, port) + L10n.T(" 的 Port 可連線，但無法完成 TLS 握手。\r\n") + result.SslMessage, Color.FromArgb(217, 119, 6));
             else if (result.Success)
-                ShowResult("✓ 連線成功", FormatTarget(host, port) + " 可以連線（" + result.ElapsedMilliseconds + " ms）" + AddressSuffix(result), Color.FromArgb(22, 163, 74));
+                ShowResult(L10n.T("✓ 連線成功"), FormatTarget(host, port) + L10n.T(" 可以連線（") + result.ElapsedMilliseconds + " ms）" + AddressSuffix(result), Color.FromArgb(22, 163, 74));
             else
-                ShowResult("✕ 連線失敗", FormatTarget(host, port) + " 無法連線：" + result.Message, Color.FromArgb(220, 38, 38));
+                ShowResult(L10n.T("✕ 連線失敗"), FormatTarget(host, port) + L10n.T(" 無法連線：") + result.Message, Color.FromArgb(220, 38, 38));
 
-            if (checkRedirect) redirectResultBox.Text = result.Success ? result.RedirectMessage : "HTTP 跳轉檢查未執行：TCP 連線失敗。";
+            if (checkRedirect) redirectResultBox.Text = result.Success ? result.RedirectMessage : L10n.T("HTTP 跳轉檢查未執行：TCP 連線失敗。");
 
             AddHistory(host, port, result);
             SetBusy(false);
@@ -235,23 +235,23 @@ namespace PortChecker
                 catch (WebException ex)
                 {
                     response = ex.Response as HttpWebResponse;
-                    if (response == null) return "HTTP 跳轉檢查失敗：" + ex.Message;
+                    if (response == null) return L10n.T("HTTP 跳轉檢查失敗：") + ex.Message;
                 }
                 using (response)
                 {
                     int status = (int)response.StatusCode;
                     string location = response.Headers[HttpResponseHeader.Location];
                     if (status != 301 && status != 302 && status != 303 && status != 307 && status != 308)
-                        return "HTTP " + status + "：未回傳 HTTP 跳轉。";
+                        return "HTTP " + status + L10n.T("：未回傳 HTTP 跳轉。");
                     Uri destination;
                     if (String.IsNullOrWhiteSpace(location) || !Uri.TryCreate(source, location, out destination))
-                        return "HTTP " + status + "：跳轉位置不存在或無效。";
+                        return "HTTP " + status + L10n.T("：跳轉位置不存在或無效。");
                     bool same = destination.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) &&
                         destination.Host.Equals(source.Host, StringComparison.OrdinalIgnoreCase) && destination.Port == port;
-                    return "HTTP " + status + "：" + (same ? "有跳轉到同主機、同 Port 的 HTTPS" : "有跳轉，但目標不是同主機、同 Port 的 HTTPS") + "\r\n" + destination.AbsoluteUri;
+                    return "HTTP " + status + "：" + (same ? L10n.T("有跳轉到同主機、同 Port 的 HTTPS") : L10n.T("有跳轉，但目標不是同主機、同 Port 的 HTTPS")) + "\r\n" + destination.AbsoluteUri;
                 }
             }
-            catch (Exception ex) { return "HTTP 跳轉檢查失敗：" + ex.Message; }
+            catch (Exception ex) { return L10n.T("HTTP 跳轉檢查失敗：") + ex.Message; }
         }
 
         private static TestResult TestConnection(string host, int port, int timeoutMilliseconds)
@@ -259,10 +259,10 @@ namespace PortChecker
             IPAddress[] addresses;
             var totalWatch = Stopwatch.StartNew();
             try { addresses = Dns.GetHostAddresses(host); }
-            catch (SocketException) { return new TestResult { Success = false, Message = "找不到主機或 DNS 解析失敗" }; }
+            catch (SocketException) { return new TestResult { Success = false, Message = L10n.T("找不到主機或 DNS 解析失敗") }; }
 
             if (addresses.Length == 0)
-                return new TestResult { Success = false, Message = "找不到主機的 IP 位址" };
+                return new TestResult { Success = false, Message = L10n.T("找不到主機的 IP 位址") };
 
             var errors = new List<SocketError>();
             foreach (IPAddress address in addresses)
@@ -292,12 +292,12 @@ namespace PortChecker
             }
 
             if (errors.Contains(SocketError.ConnectionRefused))
-                return new TestResult { Success = false, Message = "主機有回應，但該 Port 拒絕連線（服務可能未啟動）" };
+                return new TestResult { Success = false, Message = L10n.T("主機有回應，但該 Port 拒絕連線（服務可能未啟動）") };
             if (errors.Contains(SocketError.TimedOut) || totalWatch.ElapsedMilliseconds >= timeoutMilliseconds)
-                return new TestResult { Success = false, Message = "連線逾時（可能被防火牆阻擋或主機無回應）" };
+                return new TestResult { Success = false, Message = L10n.T("連線逾時（可能被防火牆阻擋或主機無回應）") };
             if (errors.Contains(SocketError.NetworkUnreachable) || errors.Contains(SocketError.HostUnreachable))
-                return new TestResult { Success = false, Message = "無法連到目標網路或主機" };
-            return new TestResult { Success = false, Message = "連線無法建立" };
+                return new TestResult { Success = false, Message = L10n.T("無法連到目標網路或主機") };
+            return new TestResult { Success = false, Message = L10n.T("連線無法建立") };
         }
 
         private static void CheckSsl(string host, int port, int timeoutMilliseconds, TestResult result)
@@ -311,7 +311,7 @@ namespace PortChecker
                 IAsyncResult connecting = client.BeginConnect(address, port, null, null);
                 if (!connecting.AsyncWaitHandle.WaitOne(timeoutMilliseconds))
                 {
-                    result.SslMessage = "建立 SSL 測試連線逾時";
+                    result.SslMessage = L10n.T("建立 SSL 測試連線逾時");
                     return;
                 }
                 client.EndConnect(connecting);
@@ -329,7 +329,7 @@ namespace PortChecker
                 IAsyncResult authenticating = sslStream.BeginAuthenticateAsClient(host, new X509CertificateCollection(), protocols, false, null, null);
                 if (!authenticating.AsyncWaitHandle.WaitOne(timeoutMilliseconds))
                 {
-                    result.SslMessage = "TLS 握手逾時（服務可能不是 SSL/TLS）";
+                    result.SslMessage = L10n.T("TLS 握手逾時（服務可能不是 SSL/TLS）");
                     return;
                 }
                 sslStream.EndAuthenticateAsClient(authenticating);
@@ -346,10 +346,10 @@ namespace PortChecker
                     result.CertificateExpires = certificate.NotAfter;
                 }
             }
-            catch (AuthenticationException ex) { result.SslMessage = "TLS 握手失敗：" + FriendlySslError(ex); }
-            catch (IOException ex) { result.SslMessage = "對方中斷 SSL/TLS 連線：" + FriendlySslError(ex); }
-            catch (SocketException ex) { result.SslMessage = "SSL 測試連線失敗：" + ex.SocketErrorCode; }
-            catch (Exception ex) { result.SslMessage = "SSL/TLS 檢查失敗：" + FriendlySslError(ex); }
+            catch (AuthenticationException ex) { result.SslMessage = L10n.T("TLS 握手失敗：") + FriendlySslError(ex); }
+            catch (IOException ex) { result.SslMessage = L10n.T("對方中斷 SSL/TLS 連線：") + FriendlySslError(ex); }
+            catch (SocketException ex) { result.SslMessage = L10n.T("SSL 測試連線失敗：") + ex.SocketErrorCode; }
+            catch (Exception ex) { result.SslMessage = L10n.T("SSL/TLS 檢查失敗：") + FriendlySslError(ex); }
             finally
             {
                 if (sslStream != null) sslStream.Dispose();
@@ -363,17 +363,17 @@ namespace PortChecker
             string status;
             if (!result.Success)
             {
-                status = "TCP 失敗";
+                status = L10n.T("TCP 失敗");
                 detail = result.Message;
             }
             else if (result.SslChecked)
             {
-                status = result.SslSuccess ? "SSL 可通" : "僅 TCP 可通";
+                status = result.SslSuccess ? L10n.T("SSL 可通") : L10n.T("僅 TCP 可通");
                 detail = result.SslSuccess ? result.SslProtocol + "，" + CertificateStatus(result) : result.SslMessage;
             }
             else
             {
-                status = "TCP 成功";
+                status = L10n.T("TCP 成功");
                 detail = result.ElapsedMilliseconds + " ms" + AddressSuffix(result);
             }
             var item = new ListViewItem(DateTime.Now.ToString("HH:mm:ss"));
@@ -401,7 +401,7 @@ namespace PortChecker
             timeoutBox.Enabled = !busy;
             sslCheckBox.Enabled = !busy;
             redirectCheckBox.Enabled = !busy;
-            testButton.Text = busy ? "測試中" : "測試";
+            testButton.Text = busy ? L10n.T("測試中") : L10n.T("測試");
             UseWaitCursor = busy;
         }
 
@@ -426,23 +426,23 @@ namespace PortChecker
 
         private static string FormatSslSuccess(string host, int port, TestResult result)
         {
-            string certificate = String.IsNullOrWhiteSpace(result.CertificateSubject) ? "未取得憑證資訊" :
-                "憑證：" + result.CertificateSubject + "，到期：" + result.CertificateExpires.ToString("yyyy-MM-dd") + "，" + CertificateStatus(result);
-            return FormatTarget(host, port) + " 可完成 " + result.SslProtocol + " 握手（TCP " + result.ElapsedMilliseconds + " ms）。\r\n" + certificate;
+            string certificate = String.IsNullOrWhiteSpace(result.CertificateSubject) ? L10n.T("未取得憑證資訊") :
+                L10n.T("憑證：") + result.CertificateSubject + L10n.T("，到期：") + result.CertificateExpires.ToString("yyyy-MM-dd") + "，" + CertificateStatus(result);
+            return FormatTarget(host, port) + L10n.T(" 可完成 ") + result.SslProtocol + L10n.T(" 握手（TCP ") + result.ElapsedMilliseconds + " ms）。\r\n" + certificate;
         }
 
         private static string CertificateStatus(TestResult result)
         {
-            return result.CertificateValid ? "憑證驗證正常" : "憑證驗證有問題（" + result.CertificateErrors + "）";
+            return result.CertificateValid ? L10n.T("憑證驗證正常") : L10n.T("憑證驗證有問題（") + result.CertificateErrors + "）";
         }
 
         private static string CertificateErrorText(SslPolicyErrors errors)
         {
             var messages = new List<string>();
-            if ((errors & SslPolicyErrors.RemoteCertificateNameMismatch) != 0) messages.Add("名稱不符");
-            if ((errors & SslPolicyErrors.RemoteCertificateChainErrors) != 0) messages.Add("憑證鏈不受信任或已過期");
-            if ((errors & SslPolicyErrors.RemoteCertificateNotAvailable) != 0) messages.Add("未提供憑證");
-            return messages.Count == 0 ? "無" : String.Join("、", messages.ToArray());
+            if ((errors & SslPolicyErrors.RemoteCertificateNameMismatch) != 0) messages.Add(L10n.T("名稱不符"));
+            if ((errors & SslPolicyErrors.RemoteCertificateChainErrors) != 0) messages.Add(L10n.T("憑證鏈不受信任或已過期"));
+            if ((errors & SslPolicyErrors.RemoteCertificateNotAvailable) != 0) messages.Add(L10n.T("未提供憑證"));
+            return messages.Count == 0 ? L10n.T("無") : String.Join("、", messages.ToArray());
         }
 
         private static string FriendlySslError(Exception ex)
@@ -455,7 +455,7 @@ namespace PortChecker
 
         private static string FriendlyError(Exception ex)
         {
-            if (ex is ArgumentException) return "IP 或網域格式不正確";
+            if (ex is ArgumentException) return L10n.T("IP 或網域格式不正確");
             return ex.Message;
         }
 

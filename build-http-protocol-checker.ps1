@@ -36,7 +36,7 @@ $writer.Write([byte]0); $writer.Write([byte]0); $writer.Write([byte]0); $writer.
 $writer.Write([uint16]1); $writer.Write([uint16]32); $writer.Write([uint32]$bytes.Length); $writer.Write([uint32]22); $writer.Write($bytes)
 $writer.Dispose(); $font.Dispose(); $small.Dispose(); $graphics.Dispose(); $bitmap.Dispose()
 $compiler = "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe"
-& $compiler /nologo /target:winexe /platform:x64 /optimize+ /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/win32icon:$icon" "/out:$(Join-Path $output 'HttpProtocolChecker.exe')" (Join-Path $PSScriptRoot 'HttpProtocolChecker.cs')
+& $compiler /nologo /codepage:65001 "/resource:$(Join-Path $PSScriptRoot 'Localization\Messages.tsv'),Messages.tsv" /target:winexe /platform:x64 /optimize+ /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "/win32icon:$icon" "/out:$(Join-Path $output 'HttpProtocolChecker.exe')" (Join-Path $PSScriptRoot 'HttpProtocolChecker.cs') (Join-Path $PSScriptRoot 'Localization\LanguageManager.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 Copy-Item "$PSScriptRoot/docs/http-protocol-checker/README.md" "$output/README.md" -Force
 Write-Host "Build complete: $output/HttpProtocolChecker.exe"
