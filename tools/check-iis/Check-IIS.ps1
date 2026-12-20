@@ -54,6 +54,9 @@ if ($webService -or $installState -eq 1) {
 @($webService, $activationService) | Where-Object { $_ } |
     Select-Object Name, Status | Format-Table -AutoSize
 if ($webService) {
+    if ($DesktopReport) {
+        Write-Host ('CHECK_IIS_WEB_SERVICE ' + $webService.Status)
+    }
     $dependents = @($webService.DependentServices)
     if ($dependents.Count -gt 0) {
         Write-Host 'Windows services that depend on W3SVC'

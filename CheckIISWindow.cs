@@ -7,6 +7,8 @@ internal sealed class CheckIISWindow : Form
 {
     private readonly NumericUpDown recentDays;
     private readonly Button scanButton;
+    private readonly Button enableButton;
+    private readonly Button disableButton;
     private readonly Label status;
     private readonly Label summary;
     private readonly ListBox products;
@@ -47,7 +49,7 @@ internal sealed class CheckIISWindow : Form
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             Dock = DockStyle.Fill,
-            WrapContents = false,
+            WrapContents = true,
             Margin = new Padding(0, 12, 0, 4)
         };
         scanButton = new Button
@@ -73,7 +75,11 @@ internal sealed class CheckIISWindow : Form
             Width = 76,
             Margin = new Padding(0, 6, 0, 0)
         };
-        toolbar.Controls.AddRange(new Control[] { scanButton, daysLabel, recentDays });
+        enableButton = new Button { Text = L10n.T("啟用 IIS"), AutoSize = true, Visible = false };
+        disableButton = new Button { Text = L10n.T("停用 IIS"), AutoSize = true, Visible = false };
+        enableButton.Click += async delegate { await ChangeWebServiceAsync(true); };
+        disableButton.Click += async delegate { await ChangeWebServiceAsync(false); };
+        toolbar.Controls.AddRange(new Control[] { scanButton, daysLabel, recentDays, enableButton, disableButton });
         layout.Controls.Add(toolbar, 0, 2);
 
         status = MakeLabel(L10n.T("尚未檢查"));
@@ -125,9 +131,52 @@ internal sealed class CheckIISWindow : Form
 
     private async void ScanAsync(object sender, EventArgs e)
     {
+        await ScanAsync();
+    }
+
+    private void SetControlsEnabled(bool enabled)
+    {
+        scanButton.Enabled = enabled;
+        recentDays.Enabled = enabled;
+        enableButton.Enabled = enabled;
+        disableButton.Enabled = enabled;
+    }
+
+    private async Task ChangeWebServiceAsync(bool enabled)
+    {
+        if (!enabled && MessageBox.Show(this,
+            L10n.T("停用 IIS 會中斷這台電腦上的 IIS 站台，並禁止服務自動啟動。要繼續嗎？"),
+            disableButton.Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+            MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            return;
+
+        SetControlsEnabled(false);
+        string action = enabled ? enableButton.Text : disableButton.Text;
+        status.Text = action + "…";
+        bool succeeded = false;
+        try
+        {
+            await Task.Run(() => CheckIIS.SetWebServiceEnabled(enabled));
+            succeeded = true;
+        }
+        catch (Exception ex)
+        {
+            status.Text = L10n.T("無法變更 IIS 服務狀態");
+            MessageBox.Show(this, ex.Message, status.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        await ScanAsync();
+        if (succeeded)
+            MessageBox.Show(this, L10n.T("IIS 服務狀態已更新。"), action,
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private async Task ScanAsync()
+    {
         int days = (int)recentDays.Value;
-        scanButton.Enabled = false;
-        recentDays.Enabled = false;
+        SetControlsEnabled(false);
+        enableButton.Visible = false;
+        disableButton.Visible = false;
         status.Text = L10n.T("正在檢查這台電腦…");
         summary.Text = L10n.T("正在讀取 IIS 設定與已安裝軟體的路徑。");
         products.Items.Clear();
@@ -137,6 +186,25 @@ internal sealed class CheckIISWindow : Form
         {
             InventoryReport report = await Task.Run(() => CheckIIS.RunInventory(days));
             status.Text = L10n.T("IIS 狀態　") + report.IisStatus;
+            if (report.IisStatus == L10n.T("已安裝"))
+            {
+                string serviceStatus;
+                switch (report.WebServiceState)
+                {
+                    case IisWebServiceState.Running:
+                        serviceStatus = L10n.T("啟用中");
+                        disableButton.Visible = true;
+                        break;
+                    case IisWebServiceState.Stopped:
+                        serviceStatus = L10n.T("停用中");
+                        enableButton.Visible = true;
+                        break;
+                    default:
+                        serviceStatus = L10n.T("服務狀態無法確認");
+                        break;
+                }
+                status.Text += " · " + serviceStatus;
+            }
             details.Text = report.Details;
             foreach (string product in report.Products)
                 products.Items.Add(product);
@@ -160,8 +228,7 @@ internal sealed class CheckIISWindow : Form
         }
         finally
         {
-            recentDays.Enabled = true;
-            scanButton.Enabled = true;
+            SetControlsEnabled(true);
         }
     }
 }

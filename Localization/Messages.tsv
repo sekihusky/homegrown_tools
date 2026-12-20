@@ -74,6 +74,14 @@ IIS 檢查工具	IIS 检查工具	IIS Inspector	IIS チェック	IIS 검사
 未安裝	未安装	Not installed	インストールされていません	설치되지 않음
 找出這台電腦上可能使用 IIS 的已安裝軟體。	找出这台电脑上可能使用 IIS 的已安装软件。	Find installed software on this computer that may be using IIS.	このコンピュータにインストールされている、IIS を使用している可能性のあるソフトウェアを見つけます。	IIS를 사용하고 있을 수 있는 이 컴퓨터에 설치된 소프트웨어를 찾으십시오.
 開始檢查	开始检查	Check	チェック	검사
+啟用 IIS	启用 IIS	Enable IIS	IIS を有効にする	IIS 활성화
+啟用中	运行中	Running	実行中	실행 중
+停用中	已停止	Stopped	停止中	중지됨
+服務狀態無法確認	无法确认服务状态	Service state unknown	サービスの状態を確認できません	서비스 상태를 확인할 수 없음
+停用 IIS	停用 IIS	Disable IIS	IIS を無効にする	IIS 비활성화
+停用 IIS 會中斷這台電腦上的 IIS 站台，並禁止服務自動啟動。要繼續嗎？	停用 IIS 会中断这台电脑上的 IIS 站点，并禁止服务自动启动。要继续吗？	Disabling IIS interrupts IIS sites on this computer and prevents the service from starting automatically. Continue?	IIS を無効にすると、このコンピューターの IIS サイトが停止し、サービスの自動起動が無効になります。続行しますか？	IIS를 비활성화하면 이 컴퓨터의 IIS 사이트가 중단되고 서비스가 자동으로 시작되지 않습니다. 계속하시겠습니까?
+無法變更 IIS 服務狀態	无法更改 IIS 服务状态	Could not change IIS service state	IIS サービスの状態を変更できませんでした	IIS 서비스 상태를 변경할 수 없습니다
+IIS 服務狀態已更新。	IIS 服务状态已更新。	IIS service state updated.	IIS サービスの状態を更新しました。	IIS 서비스 상태를 업데이트했습니다.
 日誌查看天數	日志查看天数	Days of logs	ログ日数	로그 조회 일수
 尚未檢查	尚未检查	Not checked	まだチェックされていません	아직 확인되지 않음
 可能相關的軟體	可能相关的软件	Possibly related software	おそらく関連するソフトウェア	아마도 관련 소프트웨어

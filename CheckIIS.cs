@@ -46,6 +46,29 @@ internal static class CheckIIS
             "& ([scriptblock]::Create([Text.Encoding]::Unicode.GetString(" +
             "[Convert]::FromBase64String('" + encodedScript + "')))) -RecentDays " +
             recentDays.ToString(CultureInfo.InvariantCulture) + " -DesktopReport";
+        return RunPowerShell(command);
+    }
+
+    internal static void SetWebServiceEnabled(bool enabled)
+    {
+        string command = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; " +
+            "$ErrorActionPreference = 'Stop'; " +
+            "try { " +
+            "$service = Get-Service -Name W3SVC; " +
+            "$startup = $service.StartType; " +
+            "try { " +
+            (enabled
+                ? "Set-Service -Name W3SVC -StartupType Automatic; Start-Service -Name W3SVC; "
+                : "Set-Service -Name W3SVC -StartupType Disabled; Stop-Service -Name W3SVC; ") +
+            "} catch { Set-Service -Name W3SVC -StartupType $startup; throw }; " +
+            "} catch { [Console]::Error.WriteLine($_.ToString()); exit 1 }";
+        InventoryReport result = RunPowerShell(command);
+        if (result.ExitCode != 0)
+            throw new InvalidOperationException(result.Details);
+    }
+
+    private static InventoryReport RunPowerShell(string command)
+    {
         string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         string systemDirectory = Environment.Is64BitOperatingSystem && !Environment.Is64BitProcess
             ? "Sysnative"
@@ -72,17 +95,26 @@ internal static class CheckIIS
     }
 }
 
+internal enum IisWebServiceState
+{
+    Unknown,
+    Running,
+    Stopped
+}
+
 internal sealed class InventoryReport
 {
     internal readonly SortedSet<string> Products = new SortedSet<string>(StringComparer.CurrentCultureIgnoreCase);
     internal readonly string Details;
     internal readonly int ExitCode;
     internal readonly bool SitesChecked;
+    internal readonly IisWebServiceState WebServiceState;
     internal readonly string IisStatus = L10n.T("無法確認");
 
     internal InventoryReport(string output, string errors, int exitCode)
     {
         const string productPrefix = "CHECK_IIS_PRODUCT ";
+        const string servicePrefix = "CHECK_IIS_WEB_SERVICE ";
         var details = new StringBuilder();
         ExitCode = exitCode;
         using (var reader = new StringReader(output))
@@ -98,6 +130,19 @@ internal sealed class InventoryReport
                 if (line == "CHECK_IIS_SITES_COMPLETE")
                 {
                     SitesChecked = true;
+                    continue;
+                }
+                if (line.StartsWith(servicePrefix, StringComparison.Ordinal))
+                {
+                    switch (line.Substring(servicePrefix.Length))
+                    {
+                        case "Running":
+                            WebServiceState = IisWebServiceState.Running;
+                            break;
+                        case "Stopped":
+                            WebServiceState = IisWebServiceState.Stopped;
+                            break;
+                    }
                     continue;
                 }
                 if (line == "IIS Web Server: installed")
