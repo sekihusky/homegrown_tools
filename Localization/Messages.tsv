@@ -1147,3 +1147,53 @@ DNS 更新檢查工具	DNS 更新检查	DNS Propagation	DNS 反映状況	DNS 전
 主機解析逾時。	主机解析超时。	Host lookup timed out.	名前解決がタイムアウトしました。	호스트 조회 시간이 초과되었습니다.
 診斷失敗（代碼 {0}），請查看原始輸出。	诊断失败（代码 {0}），请查看原始输出。	Diagnostics failed (code {0}). Check the raw output.	診断失敗（コード {0}）。元の出力を確認してください。	진단 실패(코드 {0}). 원본 출력을 확인하세요.
 診斷失敗：	诊断失败：	Diagnostics failed:	診断失敗：	진단 실패:
+JSON／文字比對	JSON／文本比较	JSON / Text Compare	JSON／テキスト比較	JSON／텍스트 비교
+純文字	纯文本	Plain text	プレーンテキスト	일반 텍스트
+比對	比较	Compare	比較	비교
+將右側設為基準	将右侧设为基准	Use right as baseline	右側を基準に設定	오른쪽을 기준으로 설정
+左側基準	左侧基准	Left baseline	左側の基準	왼쪽 기준
+右側內容	右侧内容	Right content	右側の内容	오른쪽 내용
+比對結果	比较结果	Comparison results	比較結果	비교 결과
+沒有差異	没有差异	No differences	差分なし	차이 없음
+左側 JSON 無效	左侧 JSON 无效	Invalid JSON on the left	左側の JSON が無効です	왼쪽 JSON이 잘못되었습니다
+右側 JSON 無效	右侧 JSON 无效	Invalid JSON on the right	右側の JSON が無効です	오른쪽 JSON이 잘못되었습니다
+文字差異範圍過大，請縮短比對內容。	文本差异范围过大，请缩短比较内容。	Too many differing lines. Compare smaller sections.	差分の範囲が広すぎます。比較する範囲を短くしてください。	차이 범위가 너무 큽니다. 비교 범위를 줄이세요.
+送到比對	发送到比较	Send to compare	比較に送る	비교로 보내기
+本機開發診斷	本地开发诊断	Local Development Diagnostics	ローカル開発診断	로컬 개발 진단
+查看連接埠占用與 PHP、Node.js、Git 版本	查看端口占用与 PHP、Node.js、Git 版本	Check port usage and PHP, Node.js, and Git versions	ポートの使用状況と PHP、Node.js、Git のバージョンを確認	포트 사용 현황 및 PHP, Node.js, Git 버전 확인
+API 測試、命令提示字元、工具箱與本機診斷	API 测试、命令提示符、工具箱与本地诊断	API testing, Command Prompt, toolbox, and local diagnostics	API テスト、コマンドプロンプト、ツールボックス、ローカル診断	API 테스트, 명령 프롬프트, 도구 상자, 로컬 진단
+協定	协议	Protocol	プロトコル	프로토콜
+本機位址	本地地址	Local address	ローカルアドレス	로컬 주소
+連接埠	端口	Port	ポート	포트
+PID	PID	PID	PID	PID
+程式	程序	Process	プロセス	프로세스
+工具	工具	Tool	ツール	도구
+版本	版本	Version	バージョン	버전
+執行檔路徑	可执行文件路径	Executable path	実行ファイルのパス	실행 파일 경로
+重新整理	刷新	Refresh	更新	새로 고침
+顯示所有連接埠	显示所有端口	Show all ports	すべてのポートを表示	모든 포트 표시
+連接埠占用	端口占用	Port usage	ポート使用状況	포트 사용 현황
+開發環境版本	开发环境版本	Development tool versions	開発ツールのバージョン	개발 도구 버전
+正在檢查…	正在检查…	Checking…	確認中…	확인 중…
+無法讀取連接埠	无法读取端口	Could not read ports	ポートを取得できません	포트를 읽을 수 없습니다
+有 {0} 個連接埠被占用	有 {0} 个端口被占用	{0} ports in use	{0} 個のポートを使用中	포트 {0}개 사용 중
+常用連接埠有 {0}／{1} 個被占用	常用端口有 {0}／{1} 个被占用	{0} of {1} common ports in use	よく使うポート {1} 個のうち {0} 個を使用中	일반 포트 {1}개 중 {0}개 사용 중
+無法取得程式名稱	无法获取程序名称	Process name unavailable	プロセス名を取得できません	프로세스 이름을 확인할 수 없습니다
+PATH 中找不到	PATH 中找不到	Not found on PATH	PATH に見つかりません	PATH에서 찾을 수 없음
+無法取得版本	无法获取版本	Version unavailable	バージョンを取得できません	버전을 확인할 수 없음
+檢查逾時	检查超时	Check timed out	確認がタイムアウトしました	확인 시간 초과
+命令結束代碼 {0}	命令退出代码 {0}	Command exit code {0}	コマンド終了コード {0}	명령 종료 코드 {0}
+格式轉換	格式转换	Format Converter	形式変換	형식 변환
+轉換常用影片、音訊與圖片格式	转换常用视频、音频与图片格式	Convert common video, audio, and image formats	一般的な動画・音声・画像形式を変換	일반적인 동영상, 오디오 및 이미지 형식 변환
+影片	视频	Video	動画	동영상
+音訊	音频	Audio	音声	오디오
+圖片	图片	Image	画像	이미지
+選擇檔案	选择文件	Choose file	ファイルを選択	파일 선택
+來源檔案	源文件	Source file	入力ファイル	원본 파일
+輸出格式	输出格式	Output format	出力形式	출력 형식
+開始轉換	开始转换	Convert	変換開始	변환 시작
+找不到 FFmpeg，請從工具總覽安裝依賴。	找不到 FFmpeg，请从工具总览安装依赖。	FFmpeg was not found. Install dependencies from the launcher.	FFmpeg が見つかりません。ランチャーから依存関係をインストールしてください。	FFmpeg를 찾을 수 없습니다. 실행기에서 종속성을 설치하세요.
+輸出檔已存在，請選其他檔名。	输出文件已存在，请选择其他文件名。	The output file already exists. Choose another name.	出力ファイルがすでに存在します。別の名前を選んでください。	출력 파일이 이미 있습니다. 다른 이름을 선택하세요.
+轉換完成	转换完成	Conversion complete	変換完了	변환 완료
+轉換失敗	转换失败	Conversion failed	変換に失敗しました	변환 실패
+正在轉換…	正在转换…	Converting…	変換中…	변환 중…

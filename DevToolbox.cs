@@ -26,7 +26,11 @@ namespace DevToolbox
             Text = L10n.T("開發工具箱"); StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(900, 650);
             MinimumSize = new Size(760, 520); Font = new Font("Microsoft JhengHei UI", 10F); BackColor = Color.FromArgb(246,248,251);
             var tabs = new TabControl { Dock = DockStyle.Fill, Padding = new Point(14, 6) };
-            tabs.TabPages.Add(EncodingPage()); tabs.TabPages.Add(HashPage()); tabs.TabPages.Add(FormatPage()); Controls.Add(tabs);
+            tabs.TabPages.Add(EncodingPage()); tabs.TabPages.Add(HashPage()); tabs.TabPages.Add(FormatPage());
+            var comparison = new TabPage(L10n.T("JSON／文字比對"));
+            comparison.Controls.Add(new ComparePanel());
+            tabs.TabPages.Add(comparison);
+            Controls.Add(tabs);
         }
 
         TabPage EncodingPage()

@@ -38,7 +38,9 @@
 | 影片減肥 | 盡量保留視覺畫質，壓縮 MP4 並可先試壓 | [`VideoCompressor.exe`](release/VideoCompressor/VideoCompressor.exe) | [使用說明](docs/video-compressor/README.md) | [ffmpeg.exe, ffprobe.exe](build-video-compressor.ps1) | 多媒體工具 |
 | 影片減肥 · 資料夾版 | 批次壓縮資料夾內的影片並保留原始檔 | [`FolderVideoCompressor.exe`](release/FolderVideoCompressor/FolderVideoCompressor.exe) | [使用說明](docs/folder-video-compressor/README.md) | [ffmpeg.exe, ffprobe.exe](build-folder-video-compressor.ps1) | 多媒體工具 |
 | 影片剪輯 | 保留 MP4 指定的起訖時間片段 | [`VideoTrimmer.exe`](release/VideoTrimmer/VideoTrimmer.exe) | [使用說明](docs/video-trimmer/README.md) | [ffmpeg.exe](build-video-trimmer.ps1) | 多媒體工具 |
+| 格式轉換 | 轉換常用影片、音訊與圖片格式 | [`MediaFormatConverter.exe`](release/MediaFormatConverter.exe) | [使用說明](docs/media-format-converter/README.md) | [VideoCompressor/ffmpeg.exe](build-media-format-converter.ps1) | 多媒體工具 |
 | 開發工具箱 | 編碼／解碼、雜湊、JSON 與 URL 格式化 | [`DevToolbox.exe`](release/DevToolbox.exe) | [使用說明](docs/dev-toolbox/README.md) | — | 開發工具 |
+| 本機開發診斷 | 查看連接埠占用與 PHP、Node.js、Git 版本 | [`LocalDevDiagnostics.exe`](release/LocalDevDiagnostics.exe) | [使用說明](docs/local-dev-diagnostics/README.md) | — | 開發工具 |
 | IIS 檢查工具 | 檢查本機 IIS 的設定、可能相關的軟體與活動線索 | [`Check-IIS.exe`](release/Check-IIS.exe) | [使用說明](docs/check-iis/README.md) | — | 系統維護 |
 | 個人待辦 Todo | 在本機新增、整理及追蹤待辦事項 | [`PersonalTodo.exe`](release/PersonalTodo.exe) | [使用說明](docs/personal-todo/README.md) | — | 個人應用 |
 | 密碼產生器 | 設定長度與字元種類，產生隨機密碼 | [`PasswordGenerator.exe`](release/PasswordGenerator.exe) | [使用說明](docs/password-generator/README.md) | — | 個人應用 |

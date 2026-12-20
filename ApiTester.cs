@@ -58,6 +58,28 @@ namespace HomegrownApiTester
         readonly string storage = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HomegrownTools", "ApiTester", "requests.dat");
         CancellationTokenSource pending;
         bool closing;
+        bool responseIsJson;
+        readonly Button compareResponse = new Button { Text = L10n.T("送到比對"), AutoSize = true, Height = 32, Enabled = false };
+        Form comparisonWindow;
+        ComparePanel comparisonPanel;
+
+        void CompareResponse()
+        {
+            if (comparisonWindow == null || comparisonWindow.IsDisposed)
+            {
+                comparisonPanel = new ComparePanel();
+                comparisonWindow = new Form
+                {
+                    Text = L10n.T("JSON／文字比對"), ClientSize = new Size(850, 580),
+                    MinimumSize = new Size(580, 420), Font = Font, StartPosition = FormStartPosition.CenterParent
+                };
+                comparisonWindow.Controls.Add(comparisonPanel);
+            }
+
+            comparisonPanel.ReceiveResponse(response.Text, responseIsJson);
+            if (!comparisonWindow.Visible) comparisonWindow.Show(this);
+            comparisonWindow.Activate();
+        }
         public MainForm()
         {
             Text = L10n.T("API 測試工具"); ClientSize = new Size(1200, 820); MinimumSize = new Size(950, 680);
@@ -86,6 +108,8 @@ namespace HomegrownApiTester
             resultActions.Controls.Add(Button(L10n.T("JSON 格式化"), delegate { try { response.Text = Pretty(json.Serialize(json.DeserializeObject(response.Text))); } catch (Exception ex) { MessageBox.Show(this, ex.Message, L10n.T("無法格式化 JSON")); } }));
             resultActions.Controls.Add(Button(L10n.T("複製內容"), delegate { if (response.Text.Length > 0) Clipboard.SetText(response.Text); }));
             resultActions.Controls.Add(Button(L10n.T("另存回應文字"), delegate { using (var dialog = new SaveFileDialog { Filter = L10n.T("文字檔|*.txt|JSON|*.json|所有檔案|*.*") }) if (dialog.ShowDialog(this) == DialogResult.OK) try { File.WriteAllText(dialog.FileName, response.Text, new UTF8Encoding(false)); } catch (Exception ex) { MessageBox.Show(this, ex.Message); } }));
+            compareResponse.Click += delegate { CompareResponse(); };
+            resultActions.Controls.Add(compareResponse);
             resultPanel.Controls.Add(responseTabs); resultPanel.Controls.Add(resultActions); main.Controls.Add(resultPanel, 0, 4);
             send.Click += async delegate { await SendRequest(); }; cancel.Click += delegate { if (pending != null) pending.Cancel(); };
             saved.DoubleClick += delegate { LoadPreset(saved.SelectedItem as RequestPreset); }; history.DoubleClick += delegate { LoadPreset(history.SelectedItem as RequestPreset); };
@@ -118,7 +142,7 @@ namespace HomegrownApiTester
         async Task SendRequest()
         {
             if (pending != null) return;
-            pending = new CancellationTokenSource(); send.Enabled = false; cancel.Enabled = true; response.Clear(); responseHeaders.Clear(); status.Text = L10n.T("正在送出…");
+            pending = new CancellationTokenSource(); send.Enabled = false; cancel.Enabled = true; response.Clear(); responseHeaders.Clear(); compareResponse.Enabled = false; status.Text = L10n.T("正在送出…");
             var watch = Stopwatch.StartNew();
             try
             {
@@ -140,6 +164,10 @@ namespace HomegrownApiTester
                     using (var result = await client.SendAsync(request, HttpCompletionOption.ResponseContentRead, pending.Token))
                     {
                         byte[] data = await result.Content.ReadAsByteArrayAsync(); string text = await result.Content.ReadAsStringAsync(); if (closing) return;
+                        var mediaType = result.Content.Headers.ContentType;
+                        responseIsJson = mediaType != null && (String.Equals(mediaType.MediaType, "application/json", StringComparison.OrdinalIgnoreCase)
+                            || mediaType.MediaType.EndsWith("+json", StringComparison.OrdinalIgnoreCase));
+                        compareResponse.Enabled = true;
                         response.Text = text; responseHeaders.Text = result.Headers.ToString() + result.Content.Headers.ToString();
                         status.Text = string.Format("HTTP {0} {1}  •  {2:N0} ms  •  {3:N0} bytes  •  {4}", (int)result.StatusCode, result.ReasonPhrase, watch.ElapsedMilliseconds, data.Length, result.RequestMessage.RequestUri);
                         preset.Name = DateTime.Now.ToString("HH:mm:ss") + " " + preset.Method + " " + preset.Url; history.Items.Insert(0, preset); if (history.Items.Count > 50) history.Items.RemoveAt(50);

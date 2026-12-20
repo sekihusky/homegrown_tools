@@ -174,7 +174,7 @@ internal sealed class ToolLauncher : Form
         }
         ResizeCards();
         grid.ResumeLayout();
-        AddCategory(L10n.T("開發工具"), "\uE943", L10n.T("API 測試、命令提示字元與工具箱"), Accent);
+        AddCategory(L10n.T("開發工具"), "\uE943", L10n.T("API 測試、命令提示字元、工具箱與本機診斷"), Accent);
         AddCategory(L10n.T("網站與網域"), "\uE774", L10n.T("HTTP、SSL、DNS 與全球網址測試"), Color.FromArgb(140, 195, 255));
         AddCategory(L10n.T("網路管理"), "\uE701", L10n.T("網路修復、Port、區網掃描與 Hosts"), Color.FromArgb(208, 178, 255));
         AddCategory(L10n.T("系統維護"), "\uE90F", L10n.T("硬體檢查、磁碟清理、SSH 與 IIS"), Attention);
