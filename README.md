@@ -2,17 +2,38 @@
 
 繁體中文 · [简体中文](README.zh-CN.md) · [English](README.en-US.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-這裡收錄自行開發的 Windows 小工具。每個工具都可獨立使用，詳細功能、使用方式與建置指令請見各自的 README。
+Homegrown Tools 是一套 Windows 10／11 可攜式工具，涵蓋開發、網站與網域、網路管理、系統維護、多媒體與個人應用。
 
-第一次使用時，可以先開啟 [工具總覽](release/ToolLauncher.exe)，瀏覽各工具的用途並直接啟動。詳見[使用說明](docs/tool-launcher/README.md)。
+## 快速開始
+
+1. 下載或複製專案，保留 `release/` 裡的資料夾結構。
+2. 開啟 [工具總覽](release/ToolLauncher.exe)，選擇分類或按 **Ctrl+F** 搜尋。按 **Esc** 返回分類首頁。
+3. 卡片的「開啟工具」會啟動獨立程式，「使用說明」會開啟該工具的文件。有依賴的工具可依卡片提示安裝。
+
+若要換電腦使用，請一併保留所需依賴。格式轉換使用 `release/VideoCompressor/ffmpeg.exe`，可從總覽補齊，或執行 [格式轉換建置腳本](build-media-format-converter.ps1)。
+
+## 網站與網域
+
+這五個工具各有獨立卡片，可從「網站與網域」直接開啟。
+
+- **網站技術分析**會辨識公開回應中的 CMS、前端框架、伺服器和 CDN，並標示直接線索和後端推測。例如從 WordPress 特徵推測 PHP 與 MySQL／MariaDB。[使用說明](docs/website-technology-analyzer/README.md)
+- **網址轉址與耗時**逐跳列出 HTTP 狀態碼、Location、收到回應標頭的時間及最終網址。[使用說明](docs/website-redirect-check/README.md)
+- **郵件網域 DNS 檢查**查詢 MX、SPF 和 DMARC。填入郵件服務的 selector 也能查詢 DKIM。[使用說明](docs/mail-domain-dns-check/README.md)
+- **網站清單巡檢**可儲存網址清單，每次手動檢查最多 30 筆的 HTTP 狀態、耗時和 HTTPS 憑證到期日。[使用說明](docs/website-list-monitor/README.md)
+- **網站上線檢查**讀取最終頁面的 canonical 和 noindex，並檢查 `robots.txt` 與 `sitemap.xml`。[使用說明](docs/website-launch-check/README.md)
+
+## 開發、系統與多媒體
+
+- **JSON／文字比對**在開發工具箱內使用。API 測試工具的「送到比對」可保留第一次回應作為基準。[開發工具箱](docs/dev-toolbox/README.md) · [API 測試工具](docs/api-tester/README.md)
+- **本機開發診斷**列出連接埠占用及 PHP、Node.js、Git 的版本和 PATH 位置。[使用說明](docs/local-dev-diagnostics/README.md)
+- **.NET Framework 檢查工具**顯示本機 3.5／4.x 狀態，也能查看指定程式的 `.exe.config` 所宣告的執行階段。[使用說明](docs/check-dotnet-framework/README.md)
+- **格式轉換**支援影片、音訊與圖片，共 13 種輸出格式。[使用說明](docs/media-format-converter/README.md)
 
 ## 介面語言
 
-工具總覽與 27 個工具預設跟隨 Windows 顯示語言，支援繁體中文、簡體中文、英文、日文和韓文。其他語言預設使用英文。日期及數值沿用 Windows 地區格式，技術輸出依來源顯示。
+工具總覽與支援多語的工具預設跟隨 Windows 顯示語言，支援繁體中文、簡體中文、英文、日文和韓文。其他語言預設使用英文。日期及數值沿用 Windows 地區格式，技術輸出依來源顯示。
 
 從工具總覽上方的語言選單切換，總覽會重新開啟。已開啟的工具在下次啟動時套用。選擇「自動偵測」可恢復跟隨 Windows。偏好只儲存在 `%LOCALAPPDATA%\HomegrownTools\language.json`。介面和說明翻譯已內嵌，可離線使用。
-
-按 Ctrl+F 可搜尋工具，按 Esc 返回分類首頁。若只下載發行檔，請保留各工具所需的依賴檔案。
 
 ## 工具列表
 
@@ -35,6 +56,11 @@
 | SSH 站台管理器 | 管理 SSH 站台，以密碼或私鑰連線並支援多台終端並排檢視 | [`SshManager.exe`](release/SshManager.exe) | [使用說明](docs/ssh-manager/README.md) | — | 系統維護 |
 | 資料夾命令提示字元 | 選擇資料夾後，以一般或系統管理員權限開啟命令提示字元 | [`FolderCommandLauncher.exe`](release/FolderCommandLauncher.exe) | [使用說明](docs/folder-command-launcher/README.md) | — | 開發工具 |
 | 全球網址回應測試 | 從主要城市測量網址回應時間，顯示 HTTP、連線失敗及逾時 | [`GlobalUrlChecker.exe`](release/GlobalUrlChecker.exe) | [使用說明](docs/global-url-checker/README.md) | — | 網站與網域 |
+| 網站技術分析 | 輸入網址辨識 CMS、前端框架、伺服器與 CDN | [`WebsiteTechnologyAnalyzer.exe`](release/WebsiteTechnologyAnalyzer.exe) | [使用說明](docs/website-technology-analyzer/README.md) | — | 網站與網域 |
+| 網址轉址與耗時 | 逐跳查看 HTTP 轉址、狀態碼及耗時 | [`WebsiteRedirectCheck.exe`](release/WebsiteRedirectCheck.exe) | [使用說明](docs/website-redirect-check/README.md) | — | 網站與網域 |
+| 郵件網域 DNS 檢查 | 查詢郵件網域的 MX、SPF、DMARC 與 DKIM | [`MailDomainDnsCheck.exe`](release/MailDomainDnsCheck.exe) | [使用說明](docs/mail-domain-dns-check/README.md) | — | 網站與網域 |
+| 網站清單巡檢 | 儲存網址並批次查看回應、耗時與憑證到期日 | [`WebsiteListMonitor.exe`](release/WebsiteListMonitor.exe) | [使用說明](docs/website-list-monitor/README.md) | — | 網站與網域 |
+| 網站上線檢查 | 檢查 robots.txt、sitemap.xml、canonical 與 noindex | [`WebsiteLaunchCheck.exe`](release/WebsiteLaunchCheck.exe) | [使用說明](docs/website-launch-check/README.md) | — | 網站與網域 |
 | 影片減肥 | 盡量保留視覺畫質，壓縮 MP4 並可先試壓 | [`VideoCompressor.exe`](release/VideoCompressor/VideoCompressor.exe) | [使用說明](docs/video-compressor/README.md) | [ffmpeg.exe, ffprobe.exe](build-video-compressor.ps1) | 多媒體工具 |
 | 影片減肥 · 資料夾版 | 批次壓縮資料夾內的影片並保留原始檔 | [`FolderVideoCompressor.exe`](release/FolderVideoCompressor/FolderVideoCompressor.exe) | [使用說明](docs/folder-video-compressor/README.md) | [ffmpeg.exe, ffprobe.exe](build-folder-video-compressor.ps1) | 多媒體工具 |
 | 影片剪輯 | 保留 MP4 指定的起訖時間片段 | [`VideoTrimmer.exe`](release/VideoTrimmer/VideoTrimmer.exe) | [使用說明](docs/video-trimmer/README.md) | [ffmpeg.exe](build-video-trimmer.ps1) | 多媒體工具 |
@@ -57,6 +83,18 @@
 - 工具皆以免安裝使用為原則
 
 個別工具可能需要網路連線或系統管理員權限，請參閱各自的使用說明。
+
+## 重建網站工具與總覽
+
+在專案根目錄開啟 PowerShell，再執行所需的建置腳本。
+
+```powershell
+.\build-website-technology-analyzer.ps1
+.\build-website-checks.ps1
+.\build-tool-launcher.ps1
+```
+
+`build-website-checks.ps1` 會產出轉址、郵件 DNS、清單巡檢和上線檢查四支獨立執行檔。更新工具列表或使用說明後，重建工具總覽可同步更新內嵌的目錄和說明。
 
 ## 在其他電腦重新建置影片減肥工具
 
@@ -85,7 +123,7 @@ powershell -ExecutionPolicy Bypass -File .\build-video-compressor.ps1
 - 可獨立執行的單檔 EXE 直接放在 `release/`，例如 `release/SshManager.exe`。
 - 每個完成的 EXE 都必須內嵌專屬的 Windows 圖示（`.ico`），並在其建置腳本中以編譯器的圖示選項指定；圖示來源檔應保留在 `assets/icons/`。
 - 若 EXE 需要附帶 DLL、設定範本、資源或可攜式 runtime 等相關檔案，必須在 `release/<工具名稱>/` 建立專屬資料夾，將 EXE 與全部必要檔案一起放入，保留執行所需的相對路徑。
-- 多檔工具應能複製整個專屬資料夾後使用，不得依賴其他工具的發行資料夾或專案開發目錄。
+- 可獨立攜帶的多檔工具應保留整個專屬資料夾。共享依賴的工具須在工具列表與使用說明標示依賴的位置。
 - 建置腳本、工具列表與使用說明中的執行檔路徑須遵循上述規則並保持一致。
 
 ## 新增工具的文件規則

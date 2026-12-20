@@ -2,7 +2,7 @@
 
 [繁體中文](README.md) · [简体中文](README.zh-CN.md) · [English](README.en-US.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-27 portable tools for Windows 10 and 11. Open [Tool Launcher](release/ToolLauncher.exe) and press Ctrl+F to search, or choose a tool below. Esc returns to the home screen. Keep each tool’s dependencies in its folder.
+Portable tools for Windows 10 and 11. Open [Tool Launcher](release/ToolLauncher.exe) and press Ctrl+F to search, or choose a tool below. Esc returns to the home screen. Keep each tool’s dependencies in its folder.
 
 The interface follows the Windows display language and falls back to English. Choose a language at the top of the launcher. Other tools pick up the change at their next launch. Select Help on a card for localized instructions.
 
@@ -13,6 +13,7 @@ Some features need internet access or administrator privileges. See the [build n
 - [API Tester](release/ApiTester.exe) — Send HTTP requests, configure authentication and save requests
 - [Command Prompt Here](release/FolderCommandLauncher.exe) — Open a command prompt in a folder, optionally as administrator
 - [Developer Toolbox](release/DevToolbox.exe) — Encode, decode, hash and format JSON or URLs
+- [Local Development Diagnostics](release/LocalDevDiagnostics.exe) — Check port usage and PHP, Node.js, and Git versions
 
 ## Web & Domains
 
@@ -21,6 +22,11 @@ Some features need internet access or administrator privileges. See the [build n
 - [IP & DNS Lookup](release/DomainDnsTool.exe) — Look up domain registration, DNS, ISP, ASN and approximate location
 - [DNS Propagation](release/DnsPropagationChecker.exe) — Compare A and AAAA records across public DNS resolvers
 - [Global URL Check](release/GlobalUrlChecker.exe) — Check response times, HTTP errors and timeouts from cities worldwide
+- [Website Technology Analyzer](release/WebsiteTechnologyAnalyzer.exe) — Identify CMS, frameworks, servers and CDNs, with separate labels for public signals and backend inferences
+- [URL Redirects and Timing](release/WebsiteRedirectCheck.exe) — Show each HTTP status, Location, and elapsed time
+- [Mail Domain DNS Check](release/MailDomainDnsCheck.exe) — Look up MX, SPF, DMARC, and DKIM by selector
+- [Website List Check](release/WebsiteListMonitor.exe) — Save up to 30 URLs per check and review HTTP status, timing and TLS certificate expiry
+- [Website Launch Check](release/WebsiteLaunchCheck.exe) — Check robots.txt, sitemap.xml, canonical and noindex
 
 ## Networking
 
@@ -37,6 +43,7 @@ Some features need internet access or administrator privileges. See the [build n
 - [Hardware Specs](release/HardwareSpecs.exe) — View CPU, RAM, graphics, motherboard, BIOS and disk specifications
 - [SSH Manager](release/SshManager.exe) — Manage SSH sessions and view terminals side by side
 - [IIS Inspector](release/Check-IIS.exe) — Inspect IIS settings, related software and recent activity
+- [.NET Framework Checker](tools/check-dotnet-framework/Check-DotNetFramework.cmd) — Check installed versions and application runtime declarations
 
 ## Media
 
@@ -44,6 +51,7 @@ Some features need internet access or administrator privileges. See the [build n
 - [Video Compressor](release/VideoCompressor/VideoCompressor.exe) — Preview and compress MP4 videos while preserving quality
 - [Batch Video Compressor](release/FolderVideoCompressor/FolderVideoCompressor.exe) — Compress videos in a folder and keep the original files
 - [Video Trimmer](release/VideoTrimmer/VideoTrimmer.exe) — Extract a selected time range from an MP4 video
+- [Media Format Converter](release/MediaFormatConverter.exe) — Convert video, audio and images
 
 ## Personal Tools
 

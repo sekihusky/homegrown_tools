@@ -1197,3 +1197,54 @@ PATH 中找不到	PATH 中找不到	Not found on PATH	PATH に見つかりませ
 轉換完成	转换完成	Conversion complete	変換完了	변환 완료
 轉換失敗	转换失败	Conversion failed	変換に失敗しました	변환 실패
 正在轉換…	正在转换…	Converting…	変換中…	변환 중…
+網站技術分析	网站技术分析	Website Technology Analyzer	ウェブ技術分析	웹사이트 기술 분석
+輸入網址辨識 CMS、前端框架、伺服器與 CDN	输入网址识别 CMS、前端框架、服务器与 CDN	Identify CMS, front-end frameworks, servers, and CDNs from a URL	URL から CMS、フレームワーク、サーバー、CDN を識別	URL로 CMS, 프런트엔드 프레임워크, 서버, CDN 확인
+分析網站	分析网站	Analyze website	サイトを分析	웹사이트 분석
+技術	技术	Technology	技術	기술
+判斷依據	判断依据	Evidence	判定根拠	판단 근거
+根據公開回應推測。未顯示的技術可能未公開，結果不代表完整技術堆疊。	根据公开响应推测。未显示的技术可能未公开，结果不代表完整技术栈。	Based on public responses. Hidden technologies may be absent from the results.	公開応答から推定します。公開されていない技術は表示されない場合があります。	공개 응답을 기반으로 추정합니다. 공개되지 않은 기술은 결과에 표시되지 않을 수 있습니다.
+正在分析網站…	正在分析网站…	Analyzing website…	サイトを分析中…	웹사이트 분석 중…
+未偵測到可辨識的技術	未检测到可识别的技术	No recognizable technologies found	識別可能な技術が見つかりませんでした	식별 가능한 기술을 찾을 수 없음
+分析逾時	分析超时	Analysis timed out	分析がタイムアウトしました	분석 시간 초과
+無法分析網站	无法分析网站	Could not analyze website	サイトを分析できません	웹사이트를 분석할 수 없음
+網站轉址到不支援的網址。	网站重定向到不支持的网址。	The site redirected to an unsupported URL.	サポートされていない URL にリダイレクトされました。	지원하지 않는 URL로 이동했습니다.
+網站轉址過多或出現循環。	网站重定向过多或出现循环。	Too many redirects or a redirect loop.	リダイレクトが多すぎるかループしています。	리디렉션이 너무 많거나 반복됩니다.
+電商	电商	E-commerce	EC	전자상거래
+前端框架	前端框架	Front-end framework	フロントエンドフレームワーク	프런트엔드 프레임워크
+執行環境	运行环境	Runtime	ランタイム	런타임
+伺服器	服务器	Server	サーバー	서버
+CDN／代管	CDN／托管	CDN / Hosting	CDN／ホスティング	CDN / 호스팅
+分析與行銷	分析与营销	Analytics and marketing	分析とマーケティング	분석 및 마케팅
+網址轉址與耗時	网址重定向与耗时	URL Redirects and Timing	URL リダイレクトと所要時間	URL 리디렉션 및 소요 시간
+逐跳查看 HTTP 轉址、狀態碼及耗時	逐跳查看 HTTP 重定向、状态码及耗时	See HTTP redirects, status codes and timings for each hop	各 HTTP リダイレクト、ステータスコード、所要時間を確認	각 HTTP 리디렉션, 상태 코드 및 소요 시간 확인
+郵件網域 DNS 檢查	邮件域名 DNS 检查	Mail Domain DNS Check	メールドメイン DNS チェック	메일 도메인 DNS 검사
+查詢郵件網域的 MX、SPF、DMARC 與 DKIM	查询邮件域名的 MX、SPF、DMARC 与 DKIM	Look up mail-domain MX, SPF, DMARC and DKIM	メールドメインの MX、SPF、DMARC、DKIM を照会	메일 도메인의 MX, SPF, DMARC 및 DKIM 조회
+網站清單巡檢	网站列表巡检	Website List Check	サイト一覧チェック	웹사이트 목록 검사
+儲存網址並批次查看回應、耗時與憑證到期日	保存网址并批量查看响应、耗时与证书到期日	Save URLs and check responses, timing and certificate expiry	URL を保存して応答、所要時間、証明書の期限を一括確認	URL을 저장하고 응답, 소요 시간 및 인증서 만료일 일괄 확인
+網站上線檢查	网站上线检查	Website Launch Check	サイト公開チェック	웹사이트 출시 검사
+檢查 robots.txt、sitemap.xml、canonical 與 noindex	检查 robots.txt、sitemap.xml、canonical 与 noindex	Check robots.txt, sitemap.xml, canonical and noindex	robots.txt、sitemap.xml、canonical、noindex を確認	robots.txt, sitemap.xml, canonical 및 noindex 검사
+網址（每行一筆）	网址（每行一条）	URLs (one per line)	URL（1 行に 1 件）	URL (줄마다 하나)
+郵件網域	邮件域名	Mail domain	メールドメイン	메일 도메인
+DKIM selector（選填）	DKIM selector（可选）	DKIM selector (optional)	DKIM セレクタ（任意）	DKIM 선택기 (선택 사항)
+儲存清單	保存列表	Save list	一覧を保存	목록 저장
+已儲存清單	已保存列表	List saved	一覧を保存しました	목록 저장 완료
+最終網址	最终网址	Final URL	最終 URL	최종 URL
+量測總耗時	测量总耗时	Total elapsed	合計所要時間	총 소요 시간
+請輸入有效的郵件網域。	请输入有效的邮件域名。	Enter a valid mail domain.	有効なメールドメインを入力してください。	유효한 메일 도메인을 입력하세요.
+DKIM selector 格式無效。	DKIM selector 格式无效。	Invalid DKIM selector.	DKIM セレクタが無効です。	잘못된 DKIM 선택기입니다.
+輸入寄信服務提供的 selector 後即可查詢。	输入发信服务提供的 selector 后即可查询。	Enter the selector provided by your mail service.	メールサービスが指定したセレクタを入力してください。	메일 서비스에서 제공한 선택기를 입력하세요.
+找到多筆政策記錄，請檢查 DNS 設定。	找到多条策略记录，请检查 DNS 设置。	Multiple policy records found. Check DNS settings.	複数のポリシーレコードが見つかりました。DNS 設定を確認してください。	여러 정책 레코드가 발견되었습니다. DNS 설정을 확인하세요.
+DNS 查詢失敗	DNS 查询失败	DNS lookup failed	DNS の照会に失敗しました	DNS 조회 실패
+請輸入 1 至 30 筆網址。	请输入 1 至 30 个网址。	Enter 1 to 30 URLs.	URL を 1～30 件入力してください。	URL을 1~30개 입력하세요.
+剩餘 {0} 天	剩余 {0} 天	{0} days remaining	残り {0} 日	{0}일 남음
+憑證驗證未通過	证书验证未通过	Certificate validation failed	証明書の検証に失敗しました	인증서 검증 실패
+無法取得憑證	无法获取证书	Could not read certificate	証明書を取得できません	인증서를 가져올 수 없음
+sitemap.xml 回應未見 Sitemap XML 標記。	sitemap.xml 响应未见 Sitemap XML 标记。	No Sitemap XML marker found in the sitemap.xml response.	sitemap.xml の応答に Sitemap XML マーカーが見つかりません。	sitemap.xml 응답에서 Sitemap XML 표시를 찾을 수 없습니다.
+找到多個不同的 canonical 網址。	找到多个不同的 canonical 网址。	Multiple distinct canonical URLs found.	複数の異なる canonical URL が見つかりました。	서로 다른 canonical URL이 여러 개 발견되었습니다.
+判定類型	判定类型	Evidence type	判定種別	판정 유형
+直接線索	直接线索	Direct signal	直接の手掛かり	직접 근거
+推測	推测	Inferred	推定	추정
+資料庫	数据库	Database	データベース	데이터베이스
+依 CMS 的執行環境推測	根据 CMS 的运行环境推测	Inferred from the CMS runtime	CMS の実行環境から推定	CMS 실행 환경을 기반으로 추정
+WordPress 常用其一，公開回應無法區分。	WordPress 常用其中之一，公开响应无法区分。	Common WordPress options. Public responses cannot distinguish them.	WordPress でよく使われます。公開応答ではどちらか判別できません。	WordPress에서 흔히 사용되며 공개 응답으로는 구별할 수 없습니다.
+直接線索來自公開回應；推測依已辨識的技術推導。結果可能不完整。	直接线索来自公开响应；推测基于已识别的技术。结果可能不完整。	Direct signals come from public responses. Inferences are based on identified technologies. Results may be incomplete.	直接の手掛かりは公開応答から取得し、推定は識別した技術に基づきます。結果は不完全な場合があります。	직접 근거는 공개 응답에서 얻으며 추정은 식별된 기술을 바탕으로 합니다. 결과는 불완전할 수 있습니다.
