@@ -33,7 +33,7 @@ internal sealed class ToolLauncher : Form
     }
 
     private static readonly Regex CatalogRow = new Regex(
-        @"^\|\s*(?<name>[^|]+?)\s*\|\s*(?<description>[^|]+?)\s*\|\s*\[[^\]]+\]\((?:release/(?<exe>[^)]+\.exe)|(?<cmd>Start-[a-z0-9-]+\.cmd))\)\s*\|\s*\[[^\]]+\]\((?<docs>docs/[^)]+\.md)\)\s*\|(?:\s*(?:—|\[(?<deps>[^|\]]+)\]\((?<script>build-[a-z0-9-]+\.ps1)\))\s*\|)?(?:\s*(?<category>[^|]*)\|)?$",
+        @"^\|\s*(?<name>[^|]+?)\s*\|\s*(?<description>[^|]+?)\s*\|\s*\[[^\]]+\]\((?:release/(?<exe>[^)]+\.exe)|(?<cmd>Start-[a-z0-9-]+\.cmd|tools/(?:[a-z0-9-]+/)+[a-z0-9-]+\.cmd))\)\s*\|\s*\[[^\]]+\]\((?<docs>docs/[^)]+\.md)\)\s*\|(?:\s*(?:—|\[(?<deps>[^|\]]+)\]\((?<script>build-[a-z0-9-]+\.ps1)\))\s*\|)?(?:\s*(?<category>[^|]*)\|)?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static readonly Color Background = Color.FromArgb(19, 26, 39);

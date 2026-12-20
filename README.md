@@ -42,6 +42,7 @@
 | 開發工具箱 | 編碼／解碼、雜湊、JSON 與 URL 格式化 | [`DevToolbox.exe`](release/DevToolbox.exe) | [使用說明](docs/dev-toolbox/README.md) | — | 開發工具 |
 | 本機開發診斷 | 查看連接埠占用與 PHP、Node.js、Git 版本 | [`LocalDevDiagnostics.exe`](release/LocalDevDiagnostics.exe) | [使用說明](docs/local-dev-diagnostics/README.md) | — | 開發工具 |
 | IIS 檢查工具 | 檢查本機 IIS 的設定、可能相關的軟體與活動線索 | [`Check-IIS.exe`](release/Check-IIS.exe) | [使用說明](docs/check-iis/README.md) | — | 系統維護 |
+| .NET Framework 檢查工具 | 查看 3.5、4.x 安裝狀態及程式設定檔宣告的版本需求 | [`Check-DotNetFramework.cmd`](tools/check-dotnet-framework/Check-DotNetFramework.cmd) | [使用說明](docs/check-dotnet-framework/README.md) | — | 系統維護 |
 | 個人待辦 Todo | 在本機新增、整理及追蹤待辦事項 | [`PersonalTodo.exe`](release/PersonalTodo.exe) | [使用說明](docs/personal-todo/README.md) | — | 個人應用 |
 | 密碼產生器 | 設定長度與字元種類，產生隨機密碼 | [`PasswordGenerator.exe`](release/PasswordGenerator.exe) | [使用說明](docs/password-generator/README.md) | — | 個人應用 |
 | 檔案批次改名 | 預覽文字取代、前後綴與流水號，檢查檔名衝突 | [`BatchRenamer.exe`](release/BatchRenamer.exe) | [使用說明](docs/batch-renamer/README.md) | — | 個人應用 |
